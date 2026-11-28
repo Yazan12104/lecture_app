@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "native_template",
+    "slug": "native_template",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "nativetemplate",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
