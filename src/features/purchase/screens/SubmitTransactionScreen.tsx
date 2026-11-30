@@ -1,9 +1,2 @@
-import { Screen, Text } from '@/shared/components';
-
-export function SubmitTransactionScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">SubmitTransaction</Text>
-    </Screen>
-  );
-}
+import { useState } from 'react'; import { Button, Screen, Text, TextField } from '@/shared/components'; import type { RootStackScreenProps } from '@/navigation/types'; import { spacing } from '@/shared/theme';
+export function SubmitTransactionScreen({ navigation, route }: RootStackScreenProps<'SubmitTransaction'>) { const [number, setNumber] = useState(''); const [error, setError] = useState(''); return <Screen scroll padded contentStyle={{ gap: spacing.lg }}><Text variant="title">أدخل رقم العملية</Text><Text variant="body">سنراجع التحويل ونخبرك عند فتح المادة.</Text><TextField label="رقم عملية التحويل" value={number} onChangeText={(v) => { setNumber(v); setError(''); }} keyboardType="default" error={error || undefined} placeholder="مثال: TXN-123456" /><Button label="إرسال للمراجعة" onPress={() => number.trim().length > 3 ? navigation.replace('OrderSubmitted', { orderId: route.params.orderId }) : setError('أدخل رقم عملية صحيحاً.')} fullWidth size="lg" /></Screen>; }

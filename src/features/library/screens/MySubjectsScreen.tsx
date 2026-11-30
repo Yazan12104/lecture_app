@@ -1,9 +1,3 @@
-import { Screen, Text } from '@/shared/components';
-
-export function MySubjectsScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">MySubjects</Text>
-    </Screen>
-  );
-}
+import { Card, ProgressBar, Screen, Text } from '@/shared/components'; import { StyleSheet, View } from 'react-native'; import { spacing } from '@/shared/theme';
+export function MySubjectsScreen() { return <Screen scroll padded><Text variant="title">موادي</Text><View style={styles.list}>{['علم النفس العام', 'علم النفس الفسيولوجي', 'علم النفس الاجتماعي'].map((name, index) => <Card key={name}><Text variant="subtitle">{name}</Text><Text variant="caption">{index === 1 ? 'مفتوحة بالكامل' : 'التقدّم في القراءة'}</Text><ProgressBar value={(index + 1) / 4} /></Card>)}</View></Screen>; }
+const styles = StyleSheet.create({ list: { gap: spacing.md, marginTop: spacing.xl } });

@@ -1,9 +1,3 @@
-import { Screen, Text } from '@/shared/components';
-
-export function ProfileScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">Profile</Text>
-    </Screen>
-  );
-}
+import { Ionicons } from '@expo/vector-icons'; import { StyleSheet, View } from 'react-native'; import { Avatar, Card, ListRow, Screen, Text } from '@/shared/components'; import type { ProfileStackScreenProps } from '@/navigation/types'; import { colors, spacing } from '@/shared/theme'; import { setAuthenticated } from '@/shared/store/session';
+export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) { const root = navigation.getParent()?.getParent(); return <Screen scroll padded><View style={styles.hero}><Avatar name="يزن" size={74} tone="navy" /><Text variant="title"> يزن ياغي</Text><Text variant="caption">الطالبة الجامعية</Text></View><Card padded={false} style={styles.menu}><ListRow title="تعديل الملف الشخصي" leading={<Ionicons name="person-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('EditProfile')} /><ListRow title="تغيير كلمة المرور" leading={<Ionicons name="lock-closed-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('ChangePassword')} /><ListRow title="الإعدادات" leading={<Ionicons name="settings-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('Settings')} /><ListRow title="المساعدة والدعم" leading={<Ionicons name="help-circle-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('Support')} last /></Card><Card onPress={() => setAuthenticated(false)} style={styles.logout}><Text variant="bodyStrong" color={colors.dangerStrong}>تسجيل الخروج</Text></Card></Screen>; }
+const styles = StyleSheet.create({ hero: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xxxl }, menu: { overflow: 'hidden' }, logout: { marginTop: spacing.xl, alignItems: 'center', backgroundColor: colors.dangerSoft, borderColor: colors.dangerSoft } });

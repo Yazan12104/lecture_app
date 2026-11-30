@@ -1,9 +1,3 @@
-import { Screen, Text } from '@/shared/components';
-
-export function OrdersScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">Orders</Text>
-    </Screen>
-  );
-}
+import { Card, Chip, Screen, Text } from '@/shared/components'; import { StyleSheet, View } from 'react-native'; import { colors, spacing } from '@/shared/theme'; import type { OrdersStackScreenProps } from '@/navigation/types';
+export function OrdersScreen({ navigation }: OrdersStackScreenProps<'Orders'>) { return <Screen scroll padded><Text variant="title">طلباتي</Text><View style={styles.chips}><Chip label="الكل" selected /><Chip label="قيد المراجعة" /><Chip label="مكتملة" /></View><Card onPress={() => navigation.getParent()?.navigate('OrderDetail', { orderId: 'order-psych-1' })}><Text variant="subtitle">علم النفس العام</Text><Text variant="caption" color={colors.warningStrong}>قيد مراجعة الدفع · 250 ETB</Text></Card></Screen>; }
+const styles = StyleSheet.create({ chips: { flexDirection: 'row', gap: spacing.sm, marginVertical: spacing.xl } });

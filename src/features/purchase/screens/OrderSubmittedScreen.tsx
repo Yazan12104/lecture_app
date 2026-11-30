@@ -1,9 +1,3 @@
-import { Screen, Text } from '@/shared/components';
-
-export function OrderSubmittedScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">OrderSubmitted</Text>
-    </Screen>
-  );
-}
+import { Ionicons } from '@expo/vector-icons'; import { StyleSheet, View } from 'react-native'; import { Button, Card, Screen, Text } from '@/shared/components'; import type { RootStackScreenProps } from '@/navigation/types'; import { colors, spacing } from '@/shared/theme';
+export function OrderSubmittedScreen({ navigation, route }: RootStackScreenProps<'OrderSubmitted'>) { return <Screen center padded><View style={styles.content}><Ionicons name="checkmark-circle" size={76} color={colors.success} /><Text variant="display" align="center">تم إرسال الدفع</Text><Text variant="body" color={colors.textMuted} align="center">سنراجع طلبك ونفتح المادة بمجرد تأكيد التحويل.</Text><Card tone="primarySoft"><Text variant="label">رقم الطلب</Text><Text variant="headline">{route.params.orderId.toUpperCase()}</Text></Card><Button label="عرض تفاصيل الطلب" onPress={() => navigation.navigate('OrderDetail', { orderId: route.params.orderId })} fullWidth /><Button label="العودة للرئيسية" onPress={() => navigation.navigate('Main', { screen: 'HomeTab', params: { screen: 'Home' } })} variant="ghost" fullWidth /></View></Screen>; }
+const styles = StyleSheet.create({ content: { width: '100%', alignItems: 'center', gap: spacing.lg } });

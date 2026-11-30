@@ -1,9 +1,3 @@
-import { Screen, Text } from '@/shared/components';
-
-export function HomeScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">Home</Text>
-    </Screen>
-  );
-}
+import { Ionicons } from '@expo/vector-icons'; import { StyleSheet, View } from 'react-native'; import { Button, Card, Header, ProgressBar, Screen, SectionHeader, Text } from '@/shared/components'; import type { HomeStackScreenProps } from '@/navigation/types'; import { colors, gutter, spacing } from '@/shared/theme';
+export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) { const root = navigation.getParent()?.getParent(); return <Screen scroll edges={['bottom']}><Header title="مرحباً، يزن" subtitle="جاهزة لجلسة دراسة جديدة؟" /><View style={styles.body}><Card tone="primarySoft" onPress={() => root?.navigate('OrderDetail', { orderId: 'order-psych-1' })}><Text variant="bodyStrong">طلبك قيد المراجعة</Text><Text variant="caption">علم النفس العام · سنبلغك عند تأكيد الدفع</Text></Card><SectionHeader title="تابع من حيث توقفت" /><Card onPress={() => root?.navigate('ContentViewer', { contentId: 'plan-2', type: 'emergency_plan', title: 'خطة الطوارئ 2' })}><View style={styles.row}><Ionicons name="document-text-outline" size={26} color={colors.primaryStrong} /><View style={styles.grow}><Text variant="bodyStrong">خطة الطوارئ 2</Text><Text variant="caption">علم النفس العام</Text><ProgressBar value={0.55} height={5} /></View></View></Card><SectionHeader title="موادي" actionLabel="عرض الكل" onAction={() => root?.navigate('MySubjects')} /><View style={styles.subjects}>{['علم النفس العام', 'علم النفس الفسيولوجي'].map((name) => <Card key={name} style={styles.subject}><Ionicons name="bulb-outline" size={24} color={colors.primaryStrong} /><Text variant="bodyStrong">{name}</Text><Text variant="caption">مادة مفتوحة</Text></Card>)}</View><Button label="تصفح المواد الدراسية" onPress={() => navigation.getParent()?.navigate('BrowseTab')} fullWidth variant="secondary" /></View></Screen>; }
+const styles = StyleSheet.create({ body: { padding: gutter, gap: spacing.lg }, row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' }, grow: { flex: 1, gap: spacing.xs }, subjects: { flexDirection: 'row', gap: spacing.md }, subject: { flex: 1, gap: spacing.sm, minHeight: 130 } });
