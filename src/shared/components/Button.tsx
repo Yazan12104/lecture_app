@@ -1,0 +1,164 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { ComponentProps } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+
+import { colors, radii, touchTarget } from '@/shared/theme';
+
+import { Text } from './Text';
+
+export type IoniconName = ComponentProps<typeof Ionicons>['name'];
+
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'dark';
+
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+type ButtonProps = {
+  label: string;
+  onPress: () => void;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: IoniconName;
+  iconPosition?: 'start' | 'end';
+  loading?: boolean;
+  disabled?: boolean;
+  fullWidth?: boolean;
+  style?: StyleProp<ViewStyle>;
+  accessibilityHint?: string;
+  testID?: string;
+};
+
+const surface: Record<ButtonVariant, string> = {
+  primary: colors.primary,
+  secondary: colors.primarySoft,
+  ghost: colors.transparent,
+  danger: colors.danger,
+  dark: colors.navy,
+};
+
+const surfacePressed: Record<ButtonVariant, string> = {
+  primary: colors.primaryPressed,
+  secondary: colors.primaryBorder,
+  ghost: colors.primarySoft,
+  danger: colors.dangerStrong,
+  dark: colors.navySoft,
+};
+
+const foreground: Record<ButtonVariant, string> = {
+  primary: colors.navy,
+  secondary: colors.navy,
+  ghost: colors.navy,
+  danger: colors.textOnDark,
+  dark: colors.textOnDark,
+};
+
+const heights: Record<ButtonSize, number> = {
+  sm: touchTarget,
+  md: 52,
+  lg: 56,
+};
+
+const paddings: Record<ButtonSize, number> = {
+  sm: 16,
+  md: 20,
+  lg: 24,
+};
+
+const iconSizes: Record<ButtonSize, number> = {
+  sm: 18,
+  md: 20,
+  lg: 20,
+};
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  size = 'md',
+  icon,
+  iconPosition = 'start',
+  loading = false,
+  disabled = false,
+  fullWidth = false,
+  style,
+  accessibilityHint,
+  testID,
+}: ButtonProps) {
+  const isDisabled = disabled || loading;
+  const fg = foreground[variant];
+  const iconNode =
+    icon && !loading ? (
+      <Ionicons name={icon} size={iconSizes[size]} color={fg} />
+    ) : null;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      disabled={isDisabled}
+      onPress={onPress}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.base,
+        {
+          minHeight: heights[size],
+          paddingHorizontal: paddings[size],
+          backgroundColor: pressed ? surfacePressed[variant] : surface[variant],
+        },
+        variant === 'secondary' && styles.secondaryBorder,
+        fullWidth && styles.fullWidth,
+        isDisabled && styles.disabled,
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator size="small" color={fg} />
+      ) : iconPosition === 'start' ? (
+        iconNode
+      ) : null}
+      <Text
+        variant="button"
+        style={[styles.label, { color: fg }]}
+        numberOfLines={1}
+      >
+        {label}
+      </Text>
+      {!loading && iconPosition === 'end' ? iconNode : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: radii.pill,
+  },
+  secondaryBorder: {
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+  },
+  fullWidth: {
+    alignSelf: 'stretch',
+  },
+  disabled: {
+    opacity: 0.5,
+  },
+  label: {
+    flexShrink: 1,
+  },
+});

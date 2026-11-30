@@ -1,0 +1,113 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { ReactNode } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+
+import { colors, spacing, touchTarget } from '@/shared/theme';
+import { directionalIcon } from '@/shared/utils';
+
+import { Text } from './Text';
+
+type ListRowProps = {
+  title: string;
+  subtitle?: string;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  onPress?: () => void;
+  showChevron?: boolean;
+  last?: boolean;
+  destructive?: boolean;
+  accessibilityLabel?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+export function ListRow({
+  title,
+  subtitle,
+  leading,
+  trailing,
+  onPress,
+  showChevron = Boolean(onPress),
+  last = false,
+  destructive = false,
+  accessibilityLabel,
+  style,
+}: ListRowProps) {
+  const body = (
+    <>
+      {leading}
+      <View style={styles.texts}>
+        <Text
+          variant="bodyStrong"
+          color={destructive ? colors.dangerStrong : colors.text}
+          numberOfLines={1}
+        >
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text variant="caption" numberOfLines={2}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {trailing}
+      {showChevron ? (
+        <Ionicons
+          name={directionalIcon.forward}
+          size={18}
+          color={colors.textSubtle}
+        />
+      ) : null}
+    </>
+  );
+
+  if (!onPress) {
+    return (
+      <View style={[styles.base, !last && styles.divider, style]}>{body}</View>
+    );
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.base,
+        !last && styles.divider,
+        pressed && styles.pressed,
+        style,
+      ]}
+    >
+      {body}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    minHeight: touchTarget + 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.surface,
+  },
+  divider: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  texts: {
+    flex: 1,
+    gap: 2,
+  },
+  pressed: {
+    backgroundColor: colors.surfaceMuted,
+  },
+});

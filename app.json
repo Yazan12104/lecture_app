@@ -1,20 +1,19 @@
 {
   "expo": {
-    "name": "native_template",
-    "slug": "native_template",
+    "name": "Psychology App",
+    "slug": "psychology-app",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "nativetemplate",
-    "userInterfaceStyle": "automatic",
+    "scheme": "psyapp",
+    "userInterfaceStyle": "light",
     "web": {
-      "output": "static"
+      "output": "single"
+    },
+    "experiments": {
+      "tsconfigPaths": true
     },
     "plugins": [
-      "expo-router"
-    ],
-    "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
-    }
+      "expo-font"
+    ]
   }
 }
