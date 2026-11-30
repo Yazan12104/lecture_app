@@ -47,14 +47,19 @@ export function Card({
   accessibilityLabel,
   style,
 }: CardProps) {
+  const cardStyle = [
+    styles.base,
+    tones[tone],
+    padded && styles.padded,
+    tone === 'surface' && shadows.sm,
+  ];
+
   const content = (
     <View
       style={[
-        styles.base,
-        tones[tone],
-        padded && styles.padded,
-        tone === 'surface' && shadows.sm,
-        style,
+        cardStyle,
+        onPress && styles.pressableContent,
+        !onPress && style,
       ]}
     >
       {children}
@@ -68,7 +73,7 @@ export function Card({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => (pressed ? styles.pressed : null)}
+      style={({ pressed }) => [style, pressed && styles.pressed]}
     >
       {content}
     </Pressable>
@@ -85,5 +90,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.85,
+  },
+  pressableContent: {
+    alignSelf: 'stretch',
   },
 });

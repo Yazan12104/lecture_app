@@ -64,7 +64,7 @@ export function RootNavigator() {
           <Stack.Screen
             name="ContentViewer"
             component={ContentViewerRoute}
-            options={{ title: screenTitles.main.reader }}
+            options={{ headerShown: false, title: screenTitles.main.reader }}
           />
           <Stack.Screen
             name="Search"

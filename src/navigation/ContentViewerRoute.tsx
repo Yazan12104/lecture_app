@@ -15,5 +15,5 @@ export function ContentViewerRoute() {
   const route = useRoute<RouteProp<RootStackParamList, 'ContentViewer'>>();
   const isPdf = PDF_TYPES.includes(route.params.type);
 
-  return isPdf ? <PdfViewerScreen /> : <HtmlViewerScreen />;
+  return isPdf ? <PdfViewerScreen title={route.params.title} /> : <HtmlViewerScreen title={route.params.title} />;
 }

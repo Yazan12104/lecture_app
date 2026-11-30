@@ -1,9 +1,6 @@
-import { Screen, Text } from '@/shared/components';
-
-export function PdfViewerScreen() {
-  return (
-    <Screen center>
-      <Text variant="title">PdfViewer</Text>
-    </Screen>
-  );
-}
+import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
+import { Button, Card, Screen, Text } from '@/shared/components';
+import { colors, gutter, spacing } from '@/shared/theme';
+export function PdfViewerScreen({ title = 'خطة الطوارئ 4' }: { title?: string }) { return <Screen edges={['top', 'bottom']} style={styles.screen}><View style={styles.top}><Ionicons name="chevron-forward" size={26} color={colors.textOnDark} /><Text variant="bodyStrong" color={colors.textOnDark} numberOfLines={1} style={styles.title}>{title}</Text><Text variant="caption" color={colors.textOnDarkMuted}>4 / 12</Text></View><View style={styles.body}><Card style={styles.page}><Ionicons name="document-text-outline" size={48} color={colors.primaryStrong} /><Text variant="subtitle">معاينة ملف PDF</Text><Text variant="body" color={colors.textMuted} align="center">سيظهر المستند الحقيقي هنا عند ربط رابط المحتوى الآمن.</Text></Card></View><View style={styles.controls}><Button label="السابق" onPress={() => undefined} variant="secondary" /><Button label="التالي" onPress={() => undefined} icon="arrow-back" iconPosition="end" /></View></Screen>; }
+const styles = StyleSheet.create({ screen: { backgroundColor: colors.navy }, top: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: gutter }, title: { flex: 1 }, body: { flex: 1, padding: gutter, backgroundColor: colors.surfaceSunken, justifyContent: 'center' }, page: { minHeight: 390, alignItems: 'center', justifyContent: 'center', gap: spacing.md }, controls: { flexDirection: 'row', justifyContent: 'space-between', padding: gutter, backgroundColor: colors.surface } });
