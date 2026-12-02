@@ -21,7 +21,7 @@ const backgrounds: Record<IconButtonTone, string> = {
   ghost: colors.transparent,
   surface: colors.surface,
   navy: colors.navy,
-  onDark: 'rgba(255, 255, 255, 0.14)',
+  onDark: colors.onDarkSurfaceStrong,
 };
 
 const foregrounds: Record<IconButtonTone, string> = {

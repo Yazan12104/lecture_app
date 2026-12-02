@@ -26,6 +26,11 @@ export const colors = {
   textOnDark: '#FFFFFF',
   textOnDarkMuted: '#B9C0D4',
 
+  // Surfaces and lines on the navy brand background
+  onDarkSurface: 'rgba(255, 255, 255, 0.08)',
+  onDarkSurfaceStrong: 'rgba(255, 255, 255, 0.14)',
+  onDarkBorder: 'rgba(255, 255, 255, 0.20)',
+
   // Lines
   border: '#E3E6F0',
   borderStrong: '#CBD2E4',

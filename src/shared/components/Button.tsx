@@ -19,7 +19,8 @@ export type ButtonVariant =
   | 'secondary'
   | 'ghost'
   | 'danger'
-  | 'dark';
+  | 'dark'
+  | 'onDark';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -44,6 +45,7 @@ const surface: Record<ButtonVariant, string> = {
   ghost: colors.transparent,
   danger: colors.danger,
   dark: colors.navy,
+  onDark: colors.transparent,
 };
 
 const surfacePressed: Record<ButtonVariant, string> = {
@@ -52,6 +54,7 @@ const surfacePressed: Record<ButtonVariant, string> = {
   ghost: colors.primarySoft,
   danger: colors.dangerStrong,
   dark: colors.navySoft,
+  onDark: colors.onDarkSurfaceStrong,
 };
 
 const foreground: Record<ButtonVariant, string> = {
@@ -60,6 +63,7 @@ const foreground: Record<ButtonVariant, string> = {
   ghost: colors.navy,
   danger: colors.textOnDark,
   dark: colors.textOnDark,
+  onDark: colors.textOnDark,
 };
 
 const heights: Record<ButtonSize, number> = {
@@ -118,6 +122,7 @@ export function Button({
           backgroundColor: pressed ? surfacePressed[variant] : surface[variant],
         },
         variant === 'secondary' && styles.secondaryBorder,
+        variant === 'onDark' && styles.onDarkBorder,
         fullWidth && styles.fullWidth,
         isDisabled && styles.disabled,
         style,
@@ -151,6 +156,10 @@ const styles = StyleSheet.create({
   secondaryBorder: {
     borderWidth: 1,
     borderColor: colors.primaryBorder,
+  },
+  onDarkBorder: {
+    borderWidth: 1,
+    borderColor: colors.onDarkBorder,
   },
   fullWidth: {
     alignSelf: 'stretch',

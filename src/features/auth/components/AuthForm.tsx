@@ -2,26 +2,73 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, Screen, Text } from '@/shared/components';
+import { commonCopy } from '@/shared/copy';
 import { colors, gutter, spacing } from '@/shared/theme';
+
+import { authCopy } from '../copy';
+import { BrandMark } from './BrandMark';
 
 type AuthFormProps = { title: string; body: string; children: ReactNode };
 
 export function AuthForm({ title, body, children }: AuthFormProps) {
   return (
-    <Screen scroll edges={['top']} contentStyle={styles.content}>
+    <Screen scroll contentStyle={styles.content}>
       <View style={styles.hero}>
-        <View style={styles.mark}><Text variant="title" color={colors.primary}>ψ</Text></View>
-        <Text variant="display" color={colors.textOnDark}>{title}</Text>
-        <Text variant="body" color={colors.textOnDarkMuted}>{body}</Text>
+        <View style={styles.heroInner}>
+          <View style={styles.brandRow}>
+            <BrandMark size={44} accessibilityLabel={authCopy.brandMark} />
+            <Text variant="label" color={colors.textOnDarkMuted}>
+              {commonCopy.appName}
+            </Text>
+          </View>
+          <Text variant="title" color={colors.textOnDark}>
+            {title}
+          </Text>
+          <Text variant="body" color={colors.textOnDarkMuted}>
+            {body}
+          </Text>
+        </View>
       </View>
-      <Card style={styles.card}>{children}</Card>
+      <View style={styles.cardWrap}>
+        <Card style={styles.card}>{children}</Card>
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: spacing.xxxl },
-  hero: { backgroundColor: colors.navy, paddingHorizontal: gutter, paddingTop: spacing.xxxl, paddingBottom: spacing.giant, gap: spacing.sm, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
-  mark: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.navySoft, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },
-  card: { marginHorizontal: gutter, marginTop: -spacing.xxl, gap: spacing.lg },
+  content: {
+    paddingBottom: spacing.xxxl,
+  },
+  hero: {
+    backgroundColor: colors.navy,
+    paddingHorizontal: gutter,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.giant,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+  },
+  heroInner: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+    gap: spacing.sm,
+  },
+  brandRow: {
+    direction: 'rtl',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginBottom: spacing.xs,
+  },
+  cardWrap: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+    paddingHorizontal: gutter,
+    marginTop: -spacing.xxl,
+  },
+  card: {
+    gap: spacing.lg,
+  },
 });
