@@ -17,7 +17,7 @@ type HeaderProps = {
   right?: ReactNode;
   children?: ReactNode;
   tone?: "navy" | "surface";
-  /** Adds the scepter watermark to navy headers. */
+  /** Adds the university watermark to navy headers. */
   brand?: boolean;
 };
 
@@ -42,7 +42,7 @@ export function Header({
       ]}
     >
       {brand && isNavy ? (
-        <BrandWatermark size={230} opacity={0.14} style={styles.watermark} />
+        <BrandWatermark size={220} opacity={0.1} style={styles.watermark} />
       ) : null}
       <View style={styles.row}>
         {onBack ? (
@@ -100,8 +100,10 @@ const styles = StyleSheet.create({
   },
   watermark: {
     position: "absolute",
-    end: 50,
-    bottom: -58,
+    start: 0,
+    end: 0,
+    bottom: -56,
+    alignItems: "center",
   },
   row: {
     zIndex: 1,

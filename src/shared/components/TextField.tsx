@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -8,13 +8,13 @@ import {
   type StyleProp,
   type TextInputProps,
   type ViewStyle,
-} from 'react-native';
+} from "react-native";
 
-import { commonCopy } from '@/shared/copy';
-import { colors, fontFamily, radii, spacing } from '@/shared/theme';
+import { commonCopy } from "@/shared/copy";
+import { colors, fontFamily, radii, spacing } from "@/shared/theme";
 
-import type { IoniconName } from './Button';
-import { Text } from './Text';
+import type { IoniconName } from "./Button";
+import { Text } from "./Text";
 
 type TextFieldProps = {
   value: string;
@@ -24,11 +24,11 @@ type TextFieldProps = {
   error?: string;
   placeholder?: string;
   secureTextEntry?: boolean;
-  keyboardType?: TextInputProps['keyboardType'];
-  autoCapitalize?: TextInputProps['autoCapitalize'];
-  autoComplete?: TextInputProps['autoComplete'];
-  textContentType?: TextInputProps['textContentType'];
-  returnKeyType?: TextInputProps['returnKeyType'];
+  keyboardType?: TextInputProps["keyboardType"];
+  autoCapitalize?: TextInputProps["autoCapitalize"];
+  autoComplete?: TextInputProps["autoComplete"];
+  textContentType?: TextInputProps["textContentType"];
+  returnKeyType?: TextInputProps["returnKeyType"];
   multiline?: boolean;
   maxLength?: number;
   editable?: boolean;
@@ -50,7 +50,7 @@ export function TextField({
   placeholder,
   secureTextEntry = false,
   keyboardType,
-  autoCapitalize = 'none',
+  autoCapitalize = "none",
   autoComplete,
   textContentType,
   returnKeyType,
@@ -129,7 +129,7 @@ export function TextField({
             onPress={() => setRevealed((current) => !current)}
           >
             <Ionicons
-              name={revealed ? 'eye-off-outline' : 'eye-outline'}
+              name={revealed ? "eye-off-outline" : "eye-outline"}
               size={20}
               color={colors.textMuted}
             />
@@ -161,8 +161,8 @@ const styles = StyleSheet.create({
   },
   field: {
     minHeight: 54,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   fieldMultiline: {
     minHeight: 120,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     paddingTop: 12,
   },
   fieldFocused: {
@@ -193,12 +193,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 26,
     color: colors.text,
-    textAlign: 'right',
-    writingDirection: 'rtl',
+    textAlign: "right",
+    writingDirection: "rtl",
   },
   inputMultiline: {
     minHeight: 96,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
   },
   helper: {
     marginTop: spacing.xs + 2,

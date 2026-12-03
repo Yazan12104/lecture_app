@@ -3,11 +3,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { tabTitles } from '@/shared/copy';
 import { colors, fontFamily } from '@/shared/theme';
+import { isRTL } from '@/shared/utils';
 
 import { HomeStack } from './stacks/HomeStack';
 import { BrowseStack } from './stacks/BrowseStack';
 import { OrdersStack } from './stacks/OrdersStack';
 import { ProfileStack } from './stacks/ProfileStack';
+import { SwipeableTab } from './SwipeableTab';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -15,8 +17,28 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 export function MainTabs() {
   return (
     <Tab.Navigator
+      screenLayout={({ children }) => <SwipeableTab>{children}</SwipeableTab>}
       screenOptions={{
         headerShown: false,
+        animation: 'shift',
+        sceneStyleInterpolator: ({ current }) => ({
+          sceneStyle: {
+            opacity: current.progress.interpolate({
+              inputRange: [-1, 0, 1],
+              outputRange: [0, 1, 0],
+            }),
+            transform: [
+              {
+                translateX: current.progress.interpolate({
+                  inputRange: [-1, 0, 1],
+                  outputRange: isRTL
+                    ? [50, 0, -50]
+                    : [-50, 0, 50],
+                }),
+              },
+            ],
+          },
+        }),
         tabBarActiveTintColor: colors.primaryStrong,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {

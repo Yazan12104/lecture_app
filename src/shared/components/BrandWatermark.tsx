@@ -6,10 +6,10 @@ type BrandWatermarkProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const scepter = require('../../../assets/UniversityFrontview.png');
+const universityFront = require('../../../assets/UniversityFrontview.png');
 
 /**
- * The scepter artwork used as brand texture on navy surfaces.
+ * The university building artwork used as brand texture on navy surfaces.
  * Decorative only: never focusable, never announced by screen readers.
  */
 export function BrandWatermark({
@@ -20,7 +20,7 @@ export function BrandWatermark({
   return (
     <View pointerEvents="none" accessible={false} style={[styles.base, style]}>
       <Image
-        source={scepter}
+        source={universityFront}
         resizeMode="contain"
         accessible={false}
         style={{ width: size, height: size, opacity }}

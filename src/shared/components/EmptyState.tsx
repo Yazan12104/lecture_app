@@ -12,7 +12,7 @@ type EmptyStateProps = {
   title?: string;
   body?: string;
   icon?: IoniconName;
-  /** Replaces the icon with the scepter mark inside a navy medallion. */
+  /** Replaces the icon with the university mark inside a navy medallion. */
   brand?: boolean;
   actionLabel?: string;
   onAction?: () => void;

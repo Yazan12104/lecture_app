@@ -4,6 +4,7 @@ import {
   type Theme,
 } from '@react-navigation/native';
 import { StatusBar, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { linking, navigationRef, RootNavigator } from '@/navigation';
 import { colors } from '@/shared/theme';
@@ -27,20 +28,22 @@ const navigationTheme: Theme = {
 
 export default function App() {
   return (
-    <Providers>
-      {/* RN 0.88 is edge-to-edge, so the bar is transparent; the screen background shows through. */}
-      <StatusBar barStyle="dark-content" />
-      <NavigationContainer
-        ref={navigationRef}
-        linking={linking}
-        theme={navigationTheme}
-      >
-        <View style={styles.root}>
-          <RootNavigator />
-          <DevMenu />
-        </View>
-      </NavigationContainer>
-    </Providers>
+    <GestureHandlerRootView style={styles.root}>
+      <Providers>
+        {/* RN 0.88 is edge-to-edge, so the bar is transparent; the screen background shows through. */}
+        <StatusBar barStyle="dark-content" />
+        <NavigationContainer
+          ref={navigationRef}
+          linking={linking}
+          theme={navigationTheme}
+        >
+          <View style={styles.root}>
+            <RootNavigator />
+            <DevMenu />
+          </View>
+        </NavigationContainer>
+      </Providers>
+    </GestureHandlerRootView>
   );
 }
 
