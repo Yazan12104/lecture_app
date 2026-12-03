@@ -6,7 +6,7 @@ type BrandWatermarkProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const scepter = require('../../../assets/scepter.png');
+const scepter = require('../../../assets/UniversityFrontview.png');
 
 /**
  * The scepter artwork used as brand texture on navy surfaces.
