@@ -1,3 +1,245 @@
-import { Ionicons } from '@expo/vector-icons'; import { StyleSheet, View } from 'react-native'; import { Button, Card, Header, ProgressBar, Screen, SectionHeader, Text } from '@/shared/components'; import type { HomeStackScreenProps } from '@/navigation/types'; import { colors, gutter, spacing } from '@/shared/theme';
-export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) { const root = navigation.getParent()?.getParent(); return <Screen scroll edges={['bottom']}><Header title="مرحباً، يزن" subtitle="جاهزة لجلسة دراسة جديدة؟" /><View style={styles.body}><Card tone="primarySoft" onPress={() => root?.navigate('OrderDetail', { orderId: 'order-psych-1' })}><Text variant="bodyStrong">طلبك قيد المراجعة</Text><Text variant="caption">علم النفس العام · سنبلغك عند تأكيد الدفع</Text></Card><SectionHeader title="تابع من حيث توقفت" /><Card onPress={() => root?.navigate('ContentViewer', { contentId: 'plan-2', type: 'emergency_plan', title: 'خطة الطوارئ 2' })}><View style={styles.row}><Ionicons name="document-text-outline" size={26} color={colors.primaryStrong} /><View style={styles.grow}><Text variant="bodyStrong">خطة الطوارئ 2</Text><Text variant="caption">علم النفس العام</Text><ProgressBar value={0.55} height={5} /></View></View></Card><SectionHeader title="موادي" actionLabel="عرض الكل" onAction={() => root?.navigate('MySubjects')} /><View style={styles.subjects}>{['علم النفس العام', 'علم النفس الفسيولوجي'].map((name) => <Card key={name} style={styles.subject}><Ionicons name="bulb-outline" size={24} color={colors.primaryStrong} /><Text variant="bodyStrong">{name}</Text><Text variant="caption">مادة مفتوحة</Text></Card>)}</View><Button label="تصفح المواد الدراسية" onPress={() => navigation.getParent()?.navigate('BrowseTab')} fullWidth variant="secondary" /></View></Screen>; }
-const styles = StyleSheet.create({ body: { padding: gutter, gap: spacing.lg }, row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' }, grow: { flex: 1, gap: spacing.xs }, subjects: { flexDirection: 'row', gap: spacing.md }, subject: { flex: 1, gap: spacing.sm, minHeight: 130 } });
+import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
+
+import type { HomeStackScreenProps } from '@/navigation/types';
+import {
+  Avatar,
+  Card,
+  Header,
+  IconChip,
+  ProgressBar,
+  Screen,
+  SearchBar,
+  SectionHeader,
+  Text,
+} from '@/shared/components';
+import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { directionalIcon } from '@/shared/utils';
+
+import { homeCopy } from '../copy';
+import { continueReading, homeSubjects, pendingOrder } from '../data/mock';
+
+export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
+  const root = navigation.getParent()?.getParent();
+
+  return (
+    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+      <Header
+        brand
+        title={homeCopy.greeting}
+        subtitle={homeCopy.subtitle}
+        right={<Avatar name={homeCopy.name} size={44} />}
+      >
+        <SearchBar
+          placeholder={homeCopy.searchPlaceholder}
+          accessibilityLabel={homeCopy.searchA11y}
+          onPress={() => root?.navigate('Search')}
+        />
+      </Header>
+
+      <View style={styles.body}>
+        <Card
+          tone="primarySoft"
+          onPress={() =>
+            root?.navigate('OrderDetail', { orderId: pendingOrder.id })
+          }
+        >
+          <View style={styles.orderRow}>
+            <View style={styles.orderIcon}>
+              <Ionicons
+                name="time-outline"
+                size={20}
+                color={colors.primaryStrong}
+              />
+            </View>
+            <View style={styles.grow}>
+              <Text variant="bodyStrong">{homeCopy.order.title}</Text>
+              <Text variant="caption">
+                {pendingOrder.subject} · {homeCopy.order.body}
+              </Text>
+            </View>
+            <Ionicons
+              name={directionalIcon.forward}
+              size={18}
+              color={colors.primaryStrong}
+            />
+          </View>
+        </Card>
+
+        <SectionHeader title={homeCopy.continueTitle} />
+
+        <Card
+          onPress={() =>
+            root?.navigate('ContentViewer', {
+              contentId: continueReading.contentId,
+              type: continueReading.type,
+              title: continueReading.title,
+            })
+          }
+        >
+          <View style={styles.continueRow}>
+            <IconChip icon="document-text-outline" tone="primary" />
+            <View style={styles.grow}>
+              <Text variant="bodyStrong">{continueReading.title}</Text>
+              <Text variant="caption">{continueReading.subject}</Text>
+              <ProgressBar
+                value={continueReading.progress}
+                height={5}
+                style={styles.progress}
+              />
+            </View>
+            <View style={styles.play}>
+              <Ionicons name="play" size={16} color={colors.navyDeep} />
+            </View>
+          </View>
+        </Card>
+
+        <SectionHeader
+          title={homeCopy.mySubjects}
+          actionLabel={homeCopy.seeAll}
+          onAction={() => root?.navigate('MySubjects')}
+        />
+
+        <View style={styles.grid}>
+          {homeSubjects.map((subject) => (
+            <Card
+              key={subject.id}
+              onPress={() =>
+                root?.navigate('SubjectDetail', {
+                  subjectId: subject.id,
+                  title: subject.title,
+                })
+              }
+              style={styles.subjectCell}
+              contentStyle={styles.subjectCard}
+            >
+              <IconChip icon={subject.icon} tone="primary" size={44} />
+              <Text
+                variant="bodyStrong"
+                numberOfLines={2}
+                style={styles.subjectTitle}
+              >
+                {subject.title}
+              </Text>
+              <Text variant="caption">
+                {subject.access === 'open'
+                  ? homeCopy.openSubject
+                  : homeCopy.partialSubject}
+              </Text>
+              <ProgressBar value={subject.progress} height={5} />
+            </Card>
+          ))}
+        </View>
+
+        <Card
+          tone="navy"
+          onPress={() => navigation.getParent()?.navigate('BrowseTab')}
+          contentStyle={styles.browseCard}
+        >
+          <View style={styles.browseIcon}>
+            <Ionicons
+              name="library-outline"
+              size={22}
+              color={colors.textOnDark}
+            />
+          </View>
+          <View style={styles.grow}>
+            <Text variant="subtitle" color={colors.textOnDark}>
+              {homeCopy.browseTitle}
+            </Text>
+            <Text variant="caption" color={colors.textOnDarkMuted}>
+              {homeCopy.browseBody}
+            </Text>
+          </View>
+          <View style={styles.browseArrow}>
+            <Ionicons
+              name={directionalIcon.forward}
+              size={18}
+              color={colors.textOnDark}
+            />
+          </View>
+        </Card>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    paddingBottom: spacing.xl,
+  },
+  body: {
+    padding: gutter,
+    gap: spacing.lg,
+  },
+  orderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  orderIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  grow: {
+    flex: 1,
+    gap: 2,
+  },
+  continueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  progress: {
+    marginTop: spacing.xs,
+  },
+  play: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.circle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+  },
+  subjectCell: {
+    width: '48%',
+  },
+  subjectCard: {
+    minHeight: 158,
+    gap: spacing.sm,
+  },
+  subjectTitle: {
+    minHeight: 56,
+  },
+  browseCard: {
+    overflow: 'hidden',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  browseIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.onDarkSurface,
+  },
+  browseArrow: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.circle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.onDarkSurface,
+  },
+});

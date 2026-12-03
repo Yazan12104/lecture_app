@@ -1,6 +1,7 @@
 export { Avatar } from './Avatar';
 export { Badge, type BadgeTone } from './Badge';
 export { BottomSheet } from './BottomSheet';
+export { BrandWatermark } from './BrandWatermark';
 export {
   Button,
   type ButtonSize,
@@ -15,11 +16,13 @@ export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Header } from './Header';
 export { IconButton, type IconButtonTone } from './IconButton';
+export { IconChip, type IconChipTone } from './IconChip';
 export { ListRow } from './ListRow';
 export { LoadingState } from './LoadingState';
 export { PriceTag } from './PriceTag';
 export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
+export { SearchBar } from './SearchBar';
 export { SectionHeader } from './SectionHeader';
 export { Skeleton } from './Skeleton';
 export { StickyFooter } from './StickyFooter';

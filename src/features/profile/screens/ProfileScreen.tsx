@@ -1,3 +1,158 @@
-import { Ionicons } from '@expo/vector-icons'; import { StyleSheet, View } from 'react-native'; import { Avatar, Card, ListRow, Screen, Text } from '@/shared/components'; import type { ProfileStackScreenProps } from '@/navigation/types'; import { colors, spacing } from '@/shared/theme'; import { setAuthenticated } from '@/shared/store/session';
-export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) { const root = navigation.getParent()?.getParent(); return <Screen scroll padded><View style={styles.hero}><Avatar name="يزن" size={74} tone="navy" /><Text variant="title"> يزن ياغي</Text><Text variant="caption">الطالبة الجامعية</Text></View><Card padded={false} style={styles.menu}><ListRow title="تعديل الملف الشخصي" leading={<Ionicons name="person-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('EditProfile')} /><ListRow title="تغيير كلمة المرور" leading={<Ionicons name="lock-closed-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('ChangePassword')} /><ListRow title="الإعدادات" leading={<Ionicons name="settings-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('Settings')} /><ListRow title="المساعدة والدعم" leading={<Ionicons name="help-circle-outline" size={21} color={colors.primaryStrong} />} onPress={() => root?.navigate('Support')} last /></Card><Card onPress={() => setAuthenticated(false)} style={styles.logout}><Text variant="bodyStrong" color={colors.dangerStrong}>تسجيل الخروج</Text></Card></Screen>; }
-const styles = StyleSheet.create({ hero: { alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.xxxl }, menu: { overflow: 'hidden' }, logout: { marginTop: spacing.xl, alignItems: 'center', backgroundColor: colors.dangerSoft, borderColor: colors.dangerSoft } });
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import type { ProfileStackScreenProps } from '@/navigation/types';
+import {
+  Avatar,
+  BrandWatermark,
+  Card,
+  IconChip,
+  ListRow,
+  Screen,
+  Text,
+} from '@/shared/components';
+import { setAuthenticated } from '@/shared/store/session';
+import { colors, gutter, radii, spacing } from '@/shared/theme';
+
+import { profileCopy } from '../copy';
+
+export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) {
+  const insets = useSafeAreaInsets();
+  const root = navigation.getParent()?.getParent();
+
+  return (
+    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+      <View style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
+        <BrandWatermark size={250} opacity={0.16} style={styles.heroWatermark} />
+
+        <View style={styles.avatarRing}>
+          <Avatar name={profileCopy.name} size={78} tone="primary" />
+        </View>
+
+        <Text variant="title" color={colors.textOnDark} align="center">
+          {profileCopy.name}
+        </Text>
+
+        <View style={styles.metaRow}>
+          <Text variant="caption" color={colors.textOnDarkMuted}>
+            {profileCopy.role}
+          </Text>
+          <View style={styles.dot} />
+          <Text variant="caption" color={colors.textOnDarkMuted}>
+            {profileCopy.memberSince}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.body}>
+        <Text variant="label" color={colors.textMuted}>
+          {profileCopy.sectionAccount}
+        </Text>
+
+        <Card padded={false} style={styles.menu}>
+          <ListRow
+            title={profileCopy.menu.edit}
+            subtitle={profileCopy.menu.editHint}
+            leading={<IconChip icon="person-outline" tone="primary" size={42} />}
+            onPress={() => root?.navigate('EditProfile')}
+          />
+          <ListRow
+            title={profileCopy.menu.password}
+            subtitle={profileCopy.menu.passwordHint}
+            leading={<IconChip icon="lock-closed-outline" tone="mint" size={42} />}
+            onPress={() => root?.navigate('ChangePassword')}
+          />
+          <ListRow
+            title={profileCopy.menu.settings}
+            subtitle={profileCopy.menu.settingsHint}
+            leading={<IconChip icon="settings-outline" tone="sky" size={42} />}
+            onPress={() => root?.navigate('Settings')}
+            last
+          />
+        </Card>
+
+        <Text variant="label" color={colors.textMuted}>
+          {profileCopy.sectionSupport}
+        </Text>
+
+        <Card padded={false} style={styles.menu}>
+          <ListRow
+            title={profileCopy.menu.support}
+            subtitle={profileCopy.menu.supportHint}
+            leading={<IconChip icon="help-circle-outline" tone="peach" size={42} />}
+            onPress={() => root?.navigate('Support')}
+            last
+          />
+        </Card>
+
+        <Card padded={false} style={styles.logout}>
+          <ListRow
+            title={profileCopy.signOut}
+            subtitle={profileCopy.signOutHint}
+            leading={<IconChip icon="log-out-outline" tone="danger" size={42} />}
+            onPress={() => setAuthenticated(false)}
+            destructive
+            last
+          />
+        </Card>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    paddingBottom: spacing.xxl,
+  },
+  hero: {
+    position: 'relative',
+    overflow: 'hidden',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: gutter,
+    paddingBottom: spacing.xxxl,
+    backgroundColor: colors.navy,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
+  heroWatermark: {
+    position: 'absolute',
+    end: -56,
+    top: -20,
+  },
+  avatarRing: {
+    width: 96,
+    height: 96,
+    marginBottom: spacing.sm,
+    borderRadius: radii.circle,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.onDarkBorder,
+    backgroundColor: colors.onDarkSurface,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  dot: {
+    width: 3,
+    height: 3,
+    borderRadius: radii.circle,
+    backgroundColor: colors.textOnDarkMuted,
+  },
+  body: {
+    padding: gutter,
+    gap: spacing.sm,
+  },
+  menu: {
+    overflow: 'hidden',
+    marginBottom: spacing.md,
+  },
+  logout: {
+    overflow: 'hidden',
+    marginTop: spacing.md,
+    borderColor: colors.dangerSoft,
+  },
+});

@@ -7,6 +7,7 @@ import { colors, gutter, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { IconButton } from './IconButton';
+import { BrandWatermark } from './BrandWatermark';
 import { Text } from './Text';
 
 type HeaderProps = {
@@ -16,6 +17,8 @@ type HeaderProps = {
   right?: ReactNode;
   children?: ReactNode;
   tone?: 'navy' | 'surface';
+  /** Adds the scepter watermark to navy headers. */
+  brand?: boolean;
 };
 
 export function Header({
@@ -25,6 +28,7 @@ export function Header({
   right,
   children,
   tone = 'navy',
+  brand = false,
 }: HeaderProps) {
   const insets = useSafeAreaInsets();
   const isNavy = tone === 'navy';
@@ -37,6 +41,9 @@ export function Header({
         { paddingTop: insets.top + spacing.sm },
       ]}
     >
+      {brand && isNavy ? (
+        <BrandWatermark size={210} opacity={0.14} style={styles.watermark} />
+      ) : null}
       <View style={styles.row}>
         {onBack ? (
           <IconButton
@@ -76,6 +83,8 @@ export function Header({
 
 const styles = StyleSheet.create({
   base: {
+    position: 'relative',
+    overflow: 'hidden',
     paddingHorizontal: gutter,
     paddingBottom: spacing.xxl,
     borderBottomLeftRadius: 28,
@@ -89,7 +98,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
+  watermark: {
+    position: 'absolute',
+    end: -38,
+    bottom: -58,
+  },
   row: {
+    zIndex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -99,6 +114,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   children: {
+    zIndex: 1,
     marginTop: spacing.lg,
   },
 });

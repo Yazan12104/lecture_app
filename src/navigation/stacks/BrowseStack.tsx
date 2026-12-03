@@ -29,12 +29,12 @@ export function BrowseStack() {
       <Stack.Screen
         name="Semesters"
         component={SemestersScreen}
-        options={{ title: 'Semesters' }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="SubjectsList"
         component={SubjectsListScreen}
-        options={{ title: 'Subjects' }}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );

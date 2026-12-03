@@ -54,12 +54,12 @@ export function RootNavigator() {
           <Stack.Screen
             name="SubjectDetail"
             component={SubjectDetailScreen}
-            options={{ title: screenTitles.main.subject }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="ContentList"
             component={ContentListScreen}
-            options={{ title: screenTitles.main.content }}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="ContentViewer"

@@ -32,6 +32,8 @@ type TextFieldProps = {
   multiline?: boolean;
   maxLength?: number;
   editable?: boolean;
+  autoFocus?: boolean;
+  accessibilityLabel?: string;
   icon?: IoniconName;
   onSubmitEditing?: () => void;
   onBlur?: () => void;
@@ -55,6 +57,8 @@ export function TextField({
   multiline = false,
   maxLength,
   editable = true,
+  autoFocus = false,
+  accessibilityLabel,
   icon,
   onSubmitEditing,
   onBlur,
@@ -106,8 +110,9 @@ export function TextField({
           multiline={multiline}
           maxLength={maxLength}
           editable={editable}
+          autoFocus={autoFocus}
           selectionColor={colors.primary}
-          accessibilityLabel={label ?? placeholder}
+          accessibilityLabel={accessibilityLabel ?? label ?? placeholder}
           testID={testID}
           style={[styles.input, multiline && styles.inputMultiline]}
         />

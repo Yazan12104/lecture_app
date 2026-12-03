@@ -18,6 +18,8 @@ type CardProps = {
   onPress?: () => void;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
+  /** Layout for the inner surface; use it for row/grid styles on pressable cards. */
+  contentStyle?: StyleProp<ViewStyle>;
 };
 
 const tones: Record<CardTone, ViewStyle> = {
@@ -46,6 +48,7 @@ export function Card({
   onPress,
   accessibilityLabel,
   style,
+  contentStyle,
 }: CardProps) {
   const cardStyle = [
     styles.base,
@@ -59,6 +62,7 @@ export function Card({
       style={[
         cardStyle,
         onPress && styles.pressableContent,
+        contentStyle,
         !onPress && style,
       ]}
     >
