@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   body: {
+    direction: 'ltr',
     padding: gutter,
   },
   list: {

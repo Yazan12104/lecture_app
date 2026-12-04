@@ -85,6 +85,7 @@ const styles = StyleSheet.create({
   base: {
     position: "relative",
     overflow: "hidden",
+    direction: "ltr",
     paddingHorizontal: gutter,
     paddingBottom: spacing.xxl,
     borderBottomLeftRadius: 28,
