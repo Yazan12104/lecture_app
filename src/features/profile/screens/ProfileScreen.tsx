@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { ProfileStackScreenProps } from '@/navigation/types';
+import { signOut } from '@/shared/api';
 import {
   Avatar,
   BrandWatermark,
@@ -11,14 +12,19 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
-import { setAuthenticated } from '@/shared/store/session';
+import { useSession } from '@/shared/store/session';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 
 import { profileCopy } from '../copy';
 
 export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) {
   const insets = useSafeAreaInsets();
+  const session = useSession();
   const root = navigation.getParent()?.getParent();
+  const name = session
+    ? `${session.user.first_name} ${session.user.last_name}`.trim()
+    : profileCopy.name;
+  const meta = session?.user.phone || profileCopy.memberSince;
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
@@ -26,11 +32,11 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
         <BrandWatermark size={250} opacity={0.16} style={styles.heroWatermark} />
 
         <View style={styles.avatarRing}>
-          <Avatar name={profileCopy.name} size={78} tone="primary" />
+          <Avatar name={name} size={78} tone="primary" />
         </View>
 
         <Text variant="title" color={colors.textOnDark} align="center">
-          {profileCopy.name}
+          {name}
         </Text>
 
         <View style={styles.metaRow}>
@@ -39,7 +45,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
           </Text>
           <View style={styles.dot} />
           <Text variant="caption" color={colors.textOnDarkMuted}>
-            {profileCopy.memberSince}
+            {meta}
           </Text>
         </View>
       </View>
@@ -90,7 +96,9 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
             title={profileCopy.signOut}
             subtitle={profileCopy.signOutHint}
             leading={<IconChip icon="log-out-outline" tone="danger" size={42} />}
-            onPress={() => setAuthenticated(false)}
+            onPress={() => {
+              void signOut();
+            }}
             destructive
             last
           />

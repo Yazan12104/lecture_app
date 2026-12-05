@@ -4,7 +4,11 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/shared/components';
-import { setAuthenticated, useIsAuthenticated } from '@/shared/store/session';
+import {
+  clearSession,
+  setSession,
+  useIsAuthenticated,
+} from '@/shared/store/session';
 import { colors, radii, spacing } from '@/shared/theme';
 
 import type { RootStackParamList } from './types';
@@ -205,7 +209,22 @@ export function DevRouteMap() {
 
   const switchMode = () => {
     const next = !isAuthenticated;
-    setAuthenticated(next);
+
+    if (next) {
+      void setSession({
+        token: 'dev-token',
+        user: {
+          id: 'dev-user',
+          first_name: 'مستخدم',
+          last_name: 'تجريبي',
+          phone: '0000000000',
+          role: 'user',
+          is_verified: true,
+        },
+      });
+    } else {
+      void clearSession();
+    }
 
     setTimeout(() => {
       if (next) {

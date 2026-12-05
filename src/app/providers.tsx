@@ -1,10 +1,15 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { queryClient } from '@/shared/api';
+import { configureApiAuth, queryClient } from '@/shared/api';
+import {
+  clearSession,
+  getToken,
+  hydrateSession,
+} from '@/shared/store/session';
 import { colors } from '@/shared/theme';
 
 import { appFonts } from './fonts';
@@ -15,6 +20,17 @@ type ProvidersProps = {
 
 export function Providers({ children }: ProvidersProps) {
   const [fontsLoaded, fontError] = useFonts(appFonts);
+
+  useEffect(() => {
+    configureApiAuth({
+      token: getToken,
+      unauthorized: () => {
+        void clearSession();
+      },
+    });
+
+    void hydrateSession();
+  }, []);
 
   // Keep the splash coloured while the Arabic font files load.
   if (!fontsLoaded && !fontError) {

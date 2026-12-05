@@ -43,6 +43,22 @@ export type User = {
   createdAt: string;
 };
 
+/** Shape returned by the backend for a student account. */
+export type StudentUser = {
+  id: Id;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  role: string;
+  is_verified: boolean;
+};
+
+/** A persisted student session: the JWT plus the account it belongs to. */
+export type AuthSession = {
+  token: string;
+  user: StudentUser;
+};
+
 export type Year = {
   id: Id;
   title: string;

@@ -47,6 +47,7 @@ export type MainTabParamList = {
 export type RootStackParamList = {
   Auth: NavigatorScreenParams<AuthStackParamList>;
   Main: NavigatorScreenParams<MainTabParamList>;
+  PendingApproval: undefined;
 
   SubjectDetail: { subjectId: string; title?: string };
   ContentList: {

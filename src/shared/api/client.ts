@@ -43,12 +43,6 @@ function buildQuery(query?: Record<string, QueryValue>): string {
 }
 
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
-  if (!env.isApiConfigured) {
-    throw new ApiError('EXPO_PUBLIC_API_BASE_URL is not configured', {
-      code: 'NOT_CONFIGURED',
-    });
-  }
-
   const base = env.apiBaseUrl.replace(/\/+$/, '');
   const suffix = path.startsWith('/') ? path : `/${path}`;
   return `${base}${suffix}${buildQuery(query)}`;
@@ -65,12 +59,18 @@ function parseJson(text: string): unknown {
 type ServerEnvelope = {
   code?: string;
   message?: string;
-  error?: { code?: string; message?: string };
+  error?: string | { code?: string; message?: string };
 };
 
 function readEnvelope(payload: unknown): { code?: string; message?: string } {
   if (typeof payload !== 'object' || payload === null) return {};
   const envelope = payload as ServerEnvelope;
+
+  // The backend commonly returns `{ success: false, error: "..." }`.
+  if (typeof envelope.error === 'string') {
+    return { code: envelope.code, message: envelope.error };
+  }
+
   return {
     code: envelope.error?.code ?? envelope.code,
     message: envelope.error?.message ?? envelope.message,
@@ -117,7 +117,10 @@ async function request<T>(
     'Accept-Language': 'ar',
   };
 
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const isFormData = body instanceof FormData;
+  if (body !== undefined && !isFormData) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (auth && getToken) {
     const token = getToken();
@@ -128,7 +131,12 @@ async function request<T>(
     const response = await fetch(url, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? body
+            : JSON.stringify(body),
       signal: controller.signal,
     });
 
@@ -158,6 +166,10 @@ async function request<T>(
 
     return payload as T;
   } catch (error) {
+    if (__DEV__) {
+      console.warn(`[api] ${method} ${url} failed`, error);
+    }
+
     if (error instanceof ApiError) throw error;
 
     if (error instanceof Error && error.name === 'AbortError') {

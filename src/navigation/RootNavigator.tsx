@@ -1,5 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { PendingApprovalScreen } from '@/features/auth';
 import {
   ContentListScreen,
   SearchScreen,
@@ -21,7 +23,7 @@ import {
   UnlockSubjectScreen,
 } from '@/features/purchase';
 import { screenTitles } from '@/shared/copy';
-import { useIsAuthenticated } from '@/shared/store/session';
+import { useSession, useSessionHydrated } from '@/shared/store/session';
 import { colors } from '@/shared/theme';
 
 import { AuthStack } from './AuthStack';
@@ -33,7 +35,19 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
-  const isAuthenticated = useIsAuthenticated();
+  const session = useSession();
+  const hydrated = useSessionHydrated();
+
+  if (!hydrated) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  const isAuthenticated = session !== null;
+  const isPending = session !== null && !session.user.is_verified;
 
   return (
     <Stack.Navigator
@@ -44,7 +58,19 @@ export function RootNavigator() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      {isAuthenticated ? (
+      {!isAuthenticated ? (
+        <Stack.Screen
+          name="Auth"
+          component={AuthStack}
+          options={{ headerShown: false }}
+        />
+      ) : isPending ? (
+        <Stack.Screen
+          name="PendingApproval"
+          component={PendingApprovalScreen}
+          options={{ headerShown: false }}
+        />
+      ) : (
         <>
           <Stack.Screen
             name="Main"
@@ -122,12 +148,6 @@ export function RootNavigator() {
             options={{ title: screenTitles.main.support }}
           />
         </>
-      ) : (
-        <Stack.Screen
-          name="Auth"
-          component={AuthStack}
-          options={{ headerShown: false }}
-        />
       )}
 
       {__DEV__ ? (
@@ -147,3 +167,12 @@ export function RootNavigator() {
     </Stack.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+});

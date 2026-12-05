@@ -1,17 +1,12 @@
 /**
- * Public runtime configuration.
+ * Backend base URL used by every API call.
  *
- * Only `EXPO_PUBLIC_*` variables are inlined into the bundle. Copy
- * `.env.example` to `.env` and set the backend URL once it exists.
- * While the URL is empty, API calls fail fast with `NOT_CONFIGURED`
- * instead of hanging — screens show the "service unavailable" state.
+ * Change this single constant when the backend moves. It already includes
+ * the `/api` prefix because every backend route is mounted under it.
  */
-const apiBaseUrl = (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim();
-const contentOrigin = (process.env.EXPO_PUBLIC_CONTENT_ORIGIN ?? '').trim();
+export const BASE_URL = "http://192.168.1.13:3019/api";
 
 export const env = {
-  apiBaseUrl,
-  contentOrigin,
-  isApiConfigured: apiBaseUrl.length > 0,
+  apiBaseUrl: BASE_URL,
   requestTimeoutMs: 20_000,
 } as const;
