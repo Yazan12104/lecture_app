@@ -1,23 +1,26 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { RootStackScreenProps } from '@/navigation/types';
 import {
-  BrandWatermark,
+  BottomSheet,
   Button,
   Card,
+  ErrorState,
   Header,
-  PriceTag,
-  ProgressBar,
+  LoadingState,
   Screen,
   Text,
 } from '@/shared/components';
-import type { ContentSection, Subject } from '@/shared/types';
+import type { ContentSection } from '@/shared/types';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
+import type { SubjectContent } from '../api';
 import { catalogCopy } from '../copy';
-import { subjects } from '../data/mock';
+import { halfTitle, yearTitle } from '../data/constants';
+import { useSubject, useSubjectContent } from '../hooks';
 
 type SectionVisual = {
   icon: 'document-text-outline' | 'reader-outline' | 'help-circle-outline' | 'albums-outline';
@@ -55,17 +58,33 @@ const sectionOrder: ContentSection[] = [
   'question_bank',
 ];
 
-function accessHeadline(subject: Subject) {
-  switch (subject.access.status) {
-    case 'unlocked':
-    case 'free':
-      return catalogCopy.detail.accessOpen;
-    case 'partial':
-      return catalogCopy.detail.accessPartial;
-    case 'pending':
-      return catalogCopy.detail.accessPending;
-    default:
-      return catalogCopy.detail.accessLocked;
+type Notice = {
+  title: string;
+  body: string;
+};
+
+function sectionHint(section: ContentSection, content: SubjectContent): string {
+  switch (section) {
+    case 'emergency_plans':
+      return catalogCopy.detail.sectionHints.emergency_plans(
+        content.emergency_plans.length,
+        content.emergency_plans.filter((item) => item.is_locked).length
+      );
+    case 'summaries':
+      return catalogCopy.detail.sectionHints.summaries(
+        content.summaries.length,
+        content.summaries.filter((item) => item.is_locked).length
+      );
+    case 'past_exams':
+      return catalogCopy.detail.sectionHints.past_exams(
+        content.past_exams.length,
+        content.past_exams.filter((item) => item.is_locked).length
+      );
+    case 'question_bank':
+      return catalogCopy.detail.sectionHints.question_bank(
+        content.question_bank !== null,
+        content.question_bank?.is_locked ?? false
+      );
   }
 }
 
@@ -73,33 +92,49 @@ export function SubjectDetailScreen({
   navigation,
   route,
 }: RootStackScreenProps<'SubjectDetail'>) {
-  const subject =
-    subjects.find((item) => item.id === route.params.subjectId) ?? subjects[0];
-  const locked = subject.access.status === 'locked';
-  const partial = subject.access.status === 'partial';
-  const open = subject.access.status === 'unlocked' || subject.access.status === 'free';
-  const accessVisual = locked
-    ? {
-        icon: 'lock-closed-outline' as const,
-        color: colors.primaryStrong,
-        background: colors.surface,
-      }
-    : partial
-      ? {
-          icon: 'lock-open-outline' as const,
-          color: colors.warningStrong,
-          background: colors.warningSoft,
-        }
-      : {
-          icon: 'checkmark-circle' as const,
-          color: colors.successStrong,
-          background: colors.successSoft,
-        };
+  const { subjectId, title } = route.params;
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const subjectQuery = useSubject(subjectId);
+  const contentQuery = useSubjectContent(subjectId);
+  const subject = subjectQuery.data;
+  const content = contentQuery.data;
+
+  const totalCount = content
+    ? content.emergency_plans.length +
+      content.summaries.length +
+      content.past_exams.length +
+      (content.question_bank ? 1 : 0)
+    : 0;
+  const availableCount = content
+    ? content.emergency_plans.filter((item) => !item.is_locked).length +
+      content.summaries.filter((item) => !item.is_locked).length +
+      content.past_exams.filter((item) => !item.is_locked).length +
+      (content.question_bank && !content.question_bank.is_locked ? 1 : 0)
+    : 0;
 
   const openSection = (section: ContentSection) => {
+    if (!content) return;
+
     if (section === 'question_bank') {
+      const bank = content.question_bank;
+      if (!bank) {
+        setNotice({
+          title: catalogCopy.detail.unavailableTitle,
+          body: catalogCopy.detail.unavailableBody,
+        });
+        return;
+      }
+      if (bank.is_locked) {
+        setNotice({
+          title: catalogCopy.detail.lockedTitle,
+          body: catalogCopy.detail.lockedBody,
+        });
+        return;
+      }
+
       navigation.navigate('ContentViewer', {
-        contentId: `${subject.id}-bank`,
+        contentId: bank.id,
         type: 'question_bank',
         title: catalogCopy.detail.sections.question_bank,
       });
@@ -107,135 +142,137 @@ export function SubjectDetailScreen({
     }
 
     navigation.navigate('ContentList', {
-      subjectId: subject.id,
+      subjectId,
       section,
       title: catalogCopy.detail.sections[section],
+      subjectTitle: subject?.name ?? title,
     });
   };
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
-      <Header
-        brand
-        title={subject.title}
-        subtitle={`${subject.code} · ${catalogCopy.subjects.credits(subject.credits)}`}
-        onBack={() => navigation.goBack()}
-      />
+    <>
+      <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+        <Header
+          brand
+          title={subject?.name ?? title ?? catalogCopy.contentList.fallbackTitle}
+          subtitle={
+            subject
+              ? `${yearTitle(subject.year)} · ${halfTitle(subject.half)}`
+              : undefined
+          }
+          onBack={() => navigation.goBack()}
+        />
 
-      <View style={styles.body}>
-        <Card tone={locked ? 'muted' : 'primarySoft'}>
-          <View style={styles.accessRow}>
-            <View
-              style={[
-                styles.accessIcon,
-                { backgroundColor: accessVisual.background },
-              ]}
-            >
-              <Ionicons
-                name={accessVisual.icon}
-                size={22}
-                color={accessVisual.color}
-              />
-            </View>
-            <View style={styles.grow}>
-              <Text variant="bodyStrong">{accessHeadline(subject)}</Text>
-              <Text variant="caption">{subject.access.description}</Text>
-            </View>
-          </View>
-        </Card>
-
-        <Card>
-          <View style={styles.progressHead}>
-            <Text variant="bodyStrong">{catalogCopy.detail.progressTitle}</Text>
-            <Text variant="caption" color={colors.textMuted}>
-              {catalogCopy.detail.progressValue}
-            </Text>
-          </View>
-          <ProgressBar value={0.2} style={styles.progressBar} />
-        </Card>
-
-        <View style={styles.grid}>
-          {sectionOrder.map((section) => {
-            const visual = sectionVisuals[section];
-
-            return (
-              <Card
-                key={section}
-                onPress={() => openSection(section)}
-                style={styles.sectionCell}
-                contentStyle={styles.sectionCard}
-              >
-                <View style={styles.sectionTop}>
-                  <View
-                    style={[
-                      styles.sectionIcon,
-                      { backgroundColor: visual.background },
-                    ]}
-                  >
+        <View style={styles.body}>
+          {subjectQuery.isPending ? (
+            <LoadingState />
+          ) : subjectQuery.isError ? (
+            <ErrorState
+              onRetry={() => {
+                void subjectQuery.refetch();
+              }}
+            />
+          ) : (
+            <>
+              <Card tone="primarySoft">
+                <View style={styles.summaryRow}>
+                  <View style={styles.summaryIcon}>
                     <Ionicons
-                      name={visual.icon}
+                      name="library-outline"
                       size={22}
-                      color={visual.color}
+                      color={colors.primaryStrong}
                     />
                   </View>
-                  <Ionicons
-                    name={directionalIcon.forward}
-                    size={16}
-                    color={colors.textSubtle}
-                  />
-                </View>
-                <View style={styles.sectionTexts}>
-                  <Text variant="bodyStrong" numberOfLines={1}>
-                    {catalogCopy.detail.sections[section]}
-                  </Text>
-                  <Text variant="caption" numberOfLines={1}>
-                    {catalogCopy.detail.sectionHints[section]}
-                  </Text>
+                  <View style={styles.grow}>
+                    <Text variant="bodyStrong">
+                      {catalogCopy.detail.summaryTitle}
+                    </Text>
+                    <Text variant="caption">
+                      {content
+                        ? totalCount === 0
+                          ? catalogCopy.detail.summaryEmpty
+                          : catalogCopy.detail.summaryAvailable(
+                              availableCount,
+                              totalCount
+                            )
+                        : catalogCopy.detail.summaryBody}
+                    </Text>
+                  </View>
                 </View>
               </Card>
-            );
-          })}
-        </View>
 
-        {!open ? (
-          <Card tone="navy" style={styles.unlock}>
-            <BrandWatermark
-              size={180}
-              opacity={0.2}
-              style={styles.unlockWatermark}
-            />
-            <Text variant="subtitle" color={colors.textOnDark}>
-              {catalogCopy.detail.unlockTitle}
-            </Text>
-            <Text variant="caption" color={colors.textOnDarkMuted}>
-              {catalogCopy.detail.unlockBody}
-            </Text>
-            <View style={styles.pricePill}>
-              <PriceTag
-                amount={subject.access.price}
-                currency={subject.access.currency}
-              />
-            </View>
-            <Button
-              label={catalogCopy.detail.unlockAction}
-              onPress={() =>
-                navigation.navigate('UnlockSubject', {
-                  subjectId: subject.id,
-                })
-              }
-              fullWidth
-            />
-          </Card>
-        ) : open ? (
-          <Button
-            label={catalogCopy.detail.continueAction}
-            onPress={() => openSection('emergency_plans')}
-            icon="play"
-            fullWidth
-          />
-        ) : null}
-      </View>
-    </Screen>
+              {contentQuery.isPending ? (
+                <LoadingState />
+              ) : contentQuery.isError ? (
+                <ErrorState
+                  onRetry={() => {
+                    void contentQuery.refetch();
+                  }}
+                />
+              ) : content ? (
+                <View style={styles.grid}>
+                  {sectionOrder.map((section) => {
+                    const visual = sectionVisuals[section];
+
+                    return (
+                      <Card
+                        key={section}
+                        onPress={() => openSection(section)}
+                        style={styles.sectionCell}
+                        contentStyle={styles.sectionCard}
+                      >
+                        <View style={styles.sectionTop}>
+                          <View
+                            style={[
+                              styles.sectionIcon,
+                              { backgroundColor: visual.background },
+                            ]}
+                          >
+                            <Ionicons
+                              name={visual.icon}
+                              size={22}
+                              color={visual.color}
+                            />
+                          </View>
+                          <Ionicons
+                            name={directionalIcon.forward}
+                            size={16}
+                            color={colors.textSubtle}
+                          />
+                        </View>
+                        <View style={styles.sectionTexts}>
+                          <Text variant="bodyStrong" numberOfLines={1}>
+                            {catalogCopy.detail.sections[section]}
+                          </Text>
+                          <Text variant="caption" numberOfLines={1}>
+                            {sectionHint(section, content)}
+                          </Text>
+                        </View>
+                      </Card>
+                    );
+                  })}
+                </View>
+              ) : null}
+            </>
+          )}
+        </View>
+      </Screen>
+
+      <BottomSheet
+        visible={notice !== null}
+        onClose={() => setNotice(null)}
+        title={notice?.title}
+      >
+        <Text variant="body" color={colors.textMuted} style={styles.sheetText}>
+          {notice?.body}
+        </Text>
+        <Button
+          label={catalogCopy.contentList.closeAction}
+          onPress={() => setNotice(null)}
+          fullWidth
+        />
+      </BottomSheet>
+    </>
   );
 }
 
@@ -247,30 +284,22 @@ const styles = StyleSheet.create({
     padding: gutter,
     gap: spacing.lg,
   },
-  accessRow: {
+  summaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
   },
-  accessIcon: {
+  summaryIcon: {
     width: 44,
     height: 44,
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.surface,
   },
   grow: {
     flex: 1,
     gap: spacing.xxs,
-  },
-  progressHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  progressBar: {
-    marginTop: spacing.md,
   },
   grid: {
     flexDirection: 'row',
@@ -300,20 +329,7 @@ const styles = StyleSheet.create({
   sectionTexts: {
     gap: spacing.xxs,
   },
-  unlock: {
-    overflow: 'hidden',
-    gap: spacing.md,
-  },
-  unlockWatermark: {
-    position: 'absolute',
-    end: -36,
-    bottom: -44,
-  },
-  pricePill: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
+  sheetText: {
+    marginBottom: spacing.lg,
   },
 });

@@ -40,7 +40,7 @@ const tabRoutes: RouteItem[] = [
     run: (nav) =>
       nav.navigate('Main', {
         screen: 'BrowseTab',
-        params: { screen: 'Semesters', params: { yearId: 'year-1' } },
+        params: { screen: 'Semesters', params: { year: 1 } },
       }),
   },
   {
@@ -51,7 +51,7 @@ const tabRoutes: RouteItem[] = [
         screen: 'BrowseTab',
         params: {
           screen: 'SubjectsList',
-          params: { yearId: 'year-1', semesterId: 'semester-1' },
+          params: { year: 1, half: 1 },
         },
       }),
   },

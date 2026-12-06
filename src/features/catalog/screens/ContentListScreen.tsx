@@ -8,8 +8,10 @@ import {
   BottomSheet,
   Button,
   Card,
+  EmptyState,
+  ErrorState,
   Header,
-  ProgressBar,
+  LoadingState,
   Screen,
   Text,
 } from '@/shared/components';
@@ -18,13 +20,7 @@ import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
-import { subjects } from '../data/mock';
-
-const items = Array.from({ length: 7 }, (_, index) => ({
-  id: `item-${index + 1}`,
-  pages: 12 + index * 2,
-  progress: index === 1 ? 0.55 : 0,
-}));
+import { useSectionContent, useSubject } from '../hooks';
 
 const contentTypes: Record<ContentSection, ContentType> = {
   emergency_plans: 'emergency_plan',
@@ -37,117 +33,132 @@ export function ContentListScreen({
   navigation,
   route,
 }: RootStackScreenProps<'ContentList'>) {
-  const [locked, setLocked] = useState(false);
-  const section = route.params.section;
-  const subject =
-    subjects.find((item) => item.id === route.params.subjectId) ?? subjects[0];
-  const fullyOpen =
-    subject.access.status === 'unlocked' || subject.access.status === 'free';
-  const freeCount =
-    fullyOpen ||
-    (subject.access.includesSummaries && section === 'summaries')
-      ? items.length
-      : subject.access.freeDocuments;
+  const { subjectId, section } = route.params;
+  const [lockedTitle, setLockedTitle] = useState<string | null>(null);
 
-  const open = (item: (typeof items)[number], index: number) => {
-    if (index >= freeCount) {
-      setLocked(true);
+  const subjectQuery = useSubject(subjectId);
+  const contentQuery = useSectionContent(subjectId, section);
+
+  const items = contentQuery.data ?? [];
+
+  const open = (item: (typeof items)[number]) => {
+    const itemTitle =
+      item.title ??
+      catalogCopy.detail.sections.question_bank;
+
+    if (item.locked) {
+      setLockedTitle(itemTitle);
       return;
     }
 
     navigation.navigate('ContentViewer', {
       contentId: item.id,
       type: contentTypes[section],
-      title: `${catalogCopy.contentList.itemPrefix[section]} ${index + 1}`,
+      title: itemTitle,
     });
   };
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
-      <Header
-        brand
-        title={route.params.title ?? catalogCopy.contentList.fallbackTitle}
-        subtitle={subject.title}
-        onBack={() => navigation.goBack()}
-      />
+    <>
+      <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+        <Header
+          brand
+          title={route.params.title ?? catalogCopy.contentList.fallbackTitle}
+          subtitle={
+            subjectQuery.data?.name ?? route.params.subjectTitle ?? undefined
+          }
+          onBack={() => navigation.goBack()}
+        />
 
-      <View style={styles.body}>
-        {items.map((item, index) => {
-          const accessible = index < freeCount;
+        <View style={styles.body}>
+          {contentQuery.isPending ? (
+            <LoadingState />
+          ) : contentQuery.isError ? (
+            <ErrorState
+              onRetry={() => {
+                void contentQuery.refetch();
+              }}
+            />
+          ) : items.length === 0 ? (
+            <EmptyState
+              brand
+              title={catalogCopy.contentList.emptyTitle}
+              body={catalogCopy.contentList.emptyBody}
+              style={styles.empty}
+            />
+          ) : (
+            items.map((item, index) => {
+              const itemTitle =
+                item.title ?? catalogCopy.detail.sections.question_bank;
 
-          return (
-            <Card
-              key={item.id}
-              onPress={() => open(item, index)}
-            >
-              <View style={styles.row}>
-                <View
-                  style={[
-                    styles.number,
-                    !accessible && styles.numberLocked,
-                  ]}
-                >
-                  <Text variant="bodyStrong" color={colors.primaryStrong}>
-                    {index + 1}
-                  </Text>
-                </View>
+              return (
+                <Card key={item.id} onPress={() => open(item)}>
+                  <View style={styles.row}>
+                    <View
+                      style={[
+                        styles.number,
+                        item.locked && styles.numberLocked,
+                      ]}
+                    >
+                      <Text
+                        variant="bodyStrong"
+                        color={colors.primaryStrong}
+                      >
+                        {index + 1}
+                      </Text>
+                    </View>
 
-                <View style={styles.texts}>
-                  <Text variant="bodyStrong" numberOfLines={1}>
-                    {`${catalogCopy.contentList.itemPrefix[section]} ${index + 1}`}
-                  </Text>
-                  <Text variant="caption">
-                    {catalogCopy.contentList.pageCount(item.pages)}
-                  </Text>
-                  {item.progress > 0 ? (
-                    <ProgressBar
-                      value={item.progress}
-                      height={5}
-                      style={styles.progress}
-                    />
-                  ) : null}
-                </View>
+                    <View style={styles.texts}>
+                      <Text variant="bodyStrong" numberOfLines={2}>
+                        {itemTitle}
+                      </Text>
+                      <Text variant="caption">
+                        {catalogCopy.detail.sections[section]}
+                      </Text>
+                    </View>
 
-                {accessible ? (
-                  <Ionicons
-                    name={directionalIcon.forward}
-                    size={18}
-                    color={colors.textSubtle}
-                  />
-                ) : (
-                  <Badge
-                    label={catalogCopy.contentList.lockedBadge}
-                    tone="warning"
-                    icon="lock-closed"
-                    style={styles.badge}
-                  />
-                )}
-              </View>
-            </Card>
-          );
-        })}
-      </View>
+                    {item.locked ? (
+                      <Badge
+                        label={catalogCopy.contentList.lockedBadge}
+                        tone="warning"
+                        icon="lock-closed"
+                        style={styles.badge}
+                      />
+                    ) : (
+                      <Ionicons
+                        name={directionalIcon.forward}
+                        size={18}
+                        color={colors.textSubtle}
+                      />
+                    )}
+                  </View>
+                </Card>
+              );
+            })
+          )}
+        </View>
+      </Screen>
 
       <BottomSheet
-        visible={locked}
-        onClose={() => setLocked(false)}
+        visible={lockedTitle !== null}
+        onClose={() => setLockedTitle(null)}
         title={catalogCopy.contentList.sheetTitle}
       >
+        {lockedTitle ? (
+          <Text variant="bodyStrong" style={styles.sheetItem}>
+            {lockedTitle}
+          </Text>
+        ) : null}
         <Text variant="body" color={colors.textMuted} style={styles.sheetText}>
           {catalogCopy.contentList.sheetBody}
         </Text>
         <Button
-          label={catalogCopy.contentList.sheetAction}
-          onPress={() => {
-            setLocked(false);
-            navigation.navigate('UnlockSubject', {
-              subjectId: route.params.subjectId,
-            });
-          }}
+          label={catalogCopy.contentList.closeAction}
+          onPress={() => setLockedTitle(null)}
           fullWidth
         />
       </BottomSheet>
-    </Screen>
+    </>
   );
 }
 
@@ -180,11 +191,14 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.xxs,
   },
-  progress: {
-    marginTop: spacing.xs,
-  },
   badge: {
     alignSelf: 'center',
+  },
+  empty: {
+    marginTop: spacing.xxxl,
+  },
+  sheetItem: {
+    marginBottom: spacing.xs,
   },
   sheetText: {
     marginBottom: spacing.lg,

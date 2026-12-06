@@ -7,9 +7,17 @@ import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
-import { years } from '../data/mock';
+import { catalogYears } from '../data/constants';
+import { useAllSubjects } from '../hooks';
 
 export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
+  const { data: allSubjects } = useAllSubjects();
+
+  const subjectCounts = new Map<number, number>();
+  allSubjects?.forEach((subject) => {
+    subjectCounts.set(subject.year, (subjectCounts.get(subject.year) ?? 0) + 1);
+  });
+
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
       <Header
@@ -20,16 +28,17 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
 
       <View style={styles.body}>
         <View style={styles.grid}>
-          {years.map((year) => {
-            const current = year.order === 1;
+          {catalogYears.map((year) => {
+            const current = year.year === 1;
+            const subjectCount = subjectCounts.get(year.year);
 
             return (
               <Card
-                key={year.id}
+                key={year.year}
                 tone={current ? 'primarySoft' : 'surface'}
                 onPress={() =>
                   navigation.navigate('Semesters', {
-                    yearId: year.id,
+                    year: year.year,
                     yearLabel: year.title,
                   })
                 }
@@ -47,7 +56,7 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
                       variant="display"
                       color={current ? colors.primaryStrong : colors.navy}
                     >
-                      {year.order}
+                      {year.year}
                     </Text>
                   </View>
                   <Ionicons
@@ -59,9 +68,9 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
 
                 <View style={styles.texts}>
                   <Text variant="subtitle">{year.title}</Text>
-                  {year.subjectCount ? (
+                  {subjectCount !== undefined ? (
                     <Text variant="caption">
-                      {catalogCopy.years.subjectCount(year.subjectCount)}
+                      {catalogCopy.years.subjectCount(subjectCount)}
                     </Text>
                   ) : null}
                 </View>

@@ -21,10 +21,10 @@ export type HomeStackParamList = {
 
 export type BrowseStackParamList = {
   Years: undefined;
-  Semesters: { yearId: string; yearLabel?: string };
+  Semesters: { year: number; yearLabel?: string };
   SubjectsList: {
-    yearId: string;
-    semesterId: string;
+    year: number;
+    half: 1 | 2;
     semesterLabel?: string;
   };
 };
@@ -54,6 +54,7 @@ export type RootStackParamList = {
     subjectId: string;
     section: ContentSection;
     title?: string;
+    subjectTitle?: string;
   };
   ContentViewer: {
     contentId: string;

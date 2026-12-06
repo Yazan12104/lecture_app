@@ -8,7 +8,6 @@ export const catalogCopy = {
         : count === 2
           ? 'مادتان دراسيتان'
           : `${count} مواد دراسية`,
-    open: 'عرض الفصول',
   },
   semesters: {
     fallbackTitle: 'السنة الأولى',
@@ -19,36 +18,29 @@ export const catalogCopy = {
         : count === 2
           ? 'مادتان دراسيتان'
           : `${count} مواد دراسية`,
-    fallbackLabel: 'الفصل الأول',
     emptyTitle: 'لا توجد فصول بعد',
     emptyBody: 'ستظهر الفصول هنا عند إضافتها من الإدارة.',
   },
   subjects: {
     fallbackLabel: 'الفصل الأول',
     subtitle: 'المواد المتاحة في هذا الفصل',
-    searchPlaceholder: 'ابحث عن مادة أو رمز',
+    searchPlaceholder: 'ابحث عن مادة',
     resultCount: (count: number) =>
       count === 1 ? 'مادة واحدة' : count === 2 ? 'مادتان' : `${count} مواد`,
-    emptyTitle: 'لا توجد نتائج',
-    emptyBody: 'جرّب اسماً آخر أو رمز المادة.',
-    open: 'مفتوحة',
-    partial: 'وصول جزئي',
-    pending: 'قيد المراجعة',
-    locked: 'مقفلة',
-    credits: (count: number) =>
-      count === 1 ? 'ساعة واحدة' : count === 2 ? 'ساعتان' : `${count} ساعات`,
+    emptyTitle: 'لا توجد مواد',
+    emptyBody: 'لم تتم إضافة مواد إلى هذا الفصل بعد.',
+    noResultsTitle: 'لا توجد نتائج',
+    noResultsBody: 'جرّب اسماً آخر للمادة.',
+    meta: (yearLabel: string, halfLabel: string) =>
+      `${yearLabel} · ${halfLabel}`,
   },
   detail: {
-    accessOpen: 'المادة مفتوحة',
-    accessPartial: 'وصول جزئي للمحتوى',
-    accessLocked: 'المادة مقفلة',
-    accessPending: 'طلبك قيد المراجعة',
-    progressTitle: 'تقدّمك في القراءة',
-    progressValue: '4 من 20 ملفاً',
-    unlockTitle: 'افتح جميع محتويات المادة',
-    unlockBody: 'ملخصات، خطط طوارئ، أسئلة امتحانات وبنك أسئلة كامل.',
-    unlockAction: 'فتح المادة',
-    continueAction: 'تابع القراءة: خطة الطوارئ 4',
+    summaryTitle: 'محتوى المادة',
+    summaryBody:
+      'ملخصات وخطط طوارئ بصيغة PDF، وامتحانات سابقة وبنك أسئلة تفاعلي.',
+    summaryEmpty: 'لم تتم إضافة محتوى لهذه المادة بعد.',
+    summaryAvailable: (available: number, total: number) =>
+      total === 0 ? 'لا يوجد محتوى' : `المتاح ${available} من أصل ${total} عنصراً`,
     sections: {
       emergency_plans: 'خطط الطوارئ',
       summaries: 'الملخصات',
@@ -56,40 +48,69 @@ export const catalogCopy = {
       question_bank: 'بنك الأسئلة',
     },
     sectionHints: {
-      emergency_plans: '12 ملفاً · 3 مجاناً',
-      summaries: '8 ملفات · متاحة',
-      past_exams: '5 نماذج',
-      question_bank: 'تدريب تفاعلي',
+      emergency_plans: (count: number, locked: number) =>
+        fileCount(count, locked),
+      summaries: (count: number, locked: number) => fileCount(count, locked),
+      past_exams: (count: number, locked: number) =>
+        examCount(count, locked),
+      question_bank: (available: boolean, locked: boolean) =>
+        !available ? 'غير متوفر' : locked ? 'مقفل' : 'متاح',
     },
+    unavailableTitle: 'هذا القسم غير متوفر',
+    unavailableBody: 'لم تتم إضافة محتوى إلى هذا القسم بعد.',
+    lockedTitle: 'هذا المحتوى مقفل',
+    lockedBody:
+      'لا يمكن فتح هذا المحتوى حالياً. سيُتاح عند تفعيل الوصول إلى المادة.',
   },
   contentList: {
     fallbackTitle: 'المحتوى',
-    pageCount: (count: number) => {
-      if (count === 1) return 'صفحة واحدة';
-      if (count === 2) return 'صفحتان';
-      if (count <= 10) return `${count} صفحات`;
-      return `${count} صفحة`;
-    },
+    fallbackItemTitle: 'محتوى',
     lockedBadge: 'مقفل',
-    itemPrefix: {
-      emergency_plans: 'خطة الطوارئ',
-      summaries: 'ملخص',
-      past_exams: 'نموذج امتحان',
-      question_bank: 'تدريب',
-    },
-    sheetTitle: 'هذا المحتوى يحتاج إلى فتح المادة',
+    emptyTitle: 'لا يوجد محتوى',
+    emptyBody: 'لم تتم إضافة محتوى إلى هذا القسم بعد.',
+    sheetTitle: 'هذا المحتوى مقفل',
     sheetBody:
-      'افتح المادة لتحصل على جميع خطط الطوارئ والملخصات وبنك الأسئلة.',
-    sheetAction: 'فتح المادة',
+      'لا يمكن فتح هذا المحتوى حالياً. سيُتاح عند تفعيل الوصول إلى المادة.',
+    closeAction: 'حسناً',
   },
   search: {
-    placeholder: 'ابحث عن مادة أو رمز',
+    placeholder: 'ابحث عن مادة',
     hintTitle: 'ابحث في مكتبتك',
-    hintBody: 'اكتب اسم المادة أو رمزها للوصول السريع.',
+    hintBody: 'اكتب اسم المادة للوصول السريع.',
     resultsTitle: 'نتائج البحث',
     allTitle: 'جميع المواد',
     emptyTitle: 'لا توجد نتائج',
-    emptyBody: 'جرّب اسماً آخر أو رمز المادة.',
+    emptyBody: 'جرّب اسماً آخر للمادة.',
     a11yField: 'حقل البحث',
   },
 } as const;
+
+function fileCount(count: number, locked: number): string {
+  const base =
+    count === 0
+      ? 'لا توجد ملفات'
+      : count === 1
+        ? 'ملف واحد'
+        : count === 2
+          ? 'ملفان'
+          : count <= 10
+            ? `${count} ملفات`
+            : `${count} ملفاً`;
+
+  return locked > 0 && count > 0 ? `${base} · ${locked} مقفل` : base;
+}
+
+function examCount(count: number, locked: number): string {
+  const base =
+    count === 0
+      ? 'لا توجد نماذج'
+      : count === 1
+        ? 'نموذج واحد'
+        : count === 2
+          ? 'نموذجان'
+          : count <= 10
+            ? `${count} نماذج`
+            : `${count} نموذجاً`;
+
+  return locked > 0 && count > 0 ? `${base} · ${locked} مقفل` : base;
+}

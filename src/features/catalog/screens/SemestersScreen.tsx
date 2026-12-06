@@ -2,54 +2,51 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import type { BrowseStackScreenProps } from '@/navigation/types';
-import {
-  Card,
-  EmptyState,
-  Header,
-  IconChip,
-  Screen,
-  Text,
-} from '@/shared/components';
+import { Card, Header, IconChip, Screen, Text } from '@/shared/components';
 import { colors, gutter, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
-import { semesters } from '../data/mock';
+import { catalogHalves, yearTitle } from '../data/constants';
+import { useAllSubjects } from '../hooks';
 
 export function SemestersScreen({
   navigation,
   route,
 }: BrowseStackScreenProps<'Semesters'>) {
-  const yearSemesters = semesters.filter(
-    (semester) => semester.yearId === route.params.yearId,
-  );
+  const { year, yearLabel } = route.params;
+  const { data: allSubjects } = useAllSubjects();
+
+  const semesterCounts = new Map<number, number>();
+  allSubjects?.forEach((subject) => {
+    if (subject.year !== year) return;
+    semesterCounts.set(
+      subject.half,
+      (semesterCounts.get(subject.half) ?? 0) + 1
+    );
+  });
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
       <Header
         brand
-        title={route.params.yearLabel ?? catalogCopy.semesters.fallbackTitle}
+        title={yearLabel ?? yearTitle(year)}
         subtitle={catalogCopy.semesters.subtitle}
         onBack={() => navigation.goBack()}
       />
 
       <View style={styles.body}>
-        {yearSemesters.length === 0 ? (
-          <EmptyState
-            brand
-            title={catalogCopy.semesters.emptyTitle}
-            body={catalogCopy.semesters.emptyBody}
-            style={styles.empty}
-          />
-        ) : (
-          <View style={styles.list}>
-            {yearSemesters.map((semester, index) => (
+        <View style={styles.list}>
+          {catalogHalves.map((semester, index) => {
+            const subjectCount = semesterCounts.get(semester.half);
+
+            return (
               <Card
-                key={semester.id}
+                key={semester.half}
                 onPress={() =>
                   navigation.navigate('SubjectsList', {
-                    yearId: semester.yearId,
-                    semesterId: semester.id,
+                    year,
+                    half: semester.half,
                     semesterLabel: semester.title,
                   })
                 }
@@ -62,11 +59,9 @@ export function SemestersScreen({
                   />
                   <View style={styles.texts}>
                     <Text variant="subtitle">{semester.title}</Text>
-                    {semester.subjectCount ? (
+                    {subjectCount !== undefined ? (
                       <Text variant="caption">
-                        {catalogCopy.semesters.subjectCount(
-                          semester.subjectCount,
-                        )}
+                        {catalogCopy.semesters.subjectCount(subjectCount)}
                       </Text>
                     ) : null}
                   </View>
@@ -77,9 +72,9 @@ export function SemestersScreen({
                   />
                 </View>
               </Card>
-            ))}
-          </View>
-        )}
+            );
+          })}
+        </View>
       </View>
     </Screen>
   );
@@ -104,8 +99,5 @@ const styles = StyleSheet.create({
   texts: {
     flex: 1,
     gap: spacing.xxs,
-  },
-  empty: {
-    marginTop: spacing.xxxl,
   },
 });

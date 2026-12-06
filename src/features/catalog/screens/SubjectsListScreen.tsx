@@ -4,54 +4,46 @@ import { StyleSheet, View } from 'react-native';
 
 import type { BrowseStackScreenProps } from '@/navigation/types';
 import {
-  Badge,
   Card,
   EmptyState,
+  ErrorState,
   Header,
   IconChip,
-  PriceTag,
+  LoadingState,
   Screen,
   Text,
   TextField,
 } from '@/shared/components';
 import { colors, gutter, spacing } from '@/shared/theme';
-import { directionalIcon, subjectIcon } from '@/shared/utils';
-import type { Subject } from '@/shared/types';
+import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
-import { subjects } from '../data/mock';
-
-function accessBadge(subject: Subject) {
-  switch (subject.access.status) {
-    case 'unlocked':
-    case 'free':
-      return <Badge label={catalogCopy.subjects.open} tone="success" icon="checkmark" />;
-    case 'partial':
-      return <Badge label={catalogCopy.subjects.partial} tone="info" icon="lock-open-outline" />;
-    case 'pending':
-      return <Badge label={catalogCopy.subjects.pending} tone="warning" icon="time-outline" />;
-    default:
-      return <PriceTag amount={subject.access.price} currency={subject.access.currency} />;
-  }
-}
+import { halfTitle, yearTitle } from '../data/constants';
+import { useSubjects } from '../hooks';
 
 export function SubjectsListScreen({
   navigation,
   route,
 }: BrowseStackScreenProps<'SubjectsList'>) {
+  const { year, half, semesterLabel } = route.params;
   const [query, setQuery] = useState('');
-  const normalized = query.trim();
-  const items = subjects.filter(
-    (subject) =>
-      subject.title.includes(normalized) ||
-      subject.code.toLowerCase().includes(normalized.toLowerCase()),
+  const {
+    data: subjects,
+    isPending,
+    isError,
+    refetch,
+  } = useSubjects({ year, half });
+
+  const normalized = query.trim().toLowerCase();
+  const items = (subjects ?? []).filter((subject) =>
+    normalized ? subject.name.toLowerCase().includes(normalized) : true
   );
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
       <Header
         brand
-        title={route.params.semesterLabel ?? catalogCopy.subjects.fallbackLabel}
+        title={semesterLabel ?? halfTitle(half)}
         subtitle={catalogCopy.subjects.subtitle}
         onBack={() => navigation.goBack()}
       >
@@ -64,11 +56,27 @@ export function SubjectsListScreen({
       </Header>
 
       <View style={styles.body}>
-        {items.length === 0 ? (
+        {isPending ? (
+          <LoadingState />
+        ) : isError ? (
+          <ErrorState
+            onRetry={() => {
+              void refetch();
+            }}
+          />
+        ) : items.length === 0 ? (
           <EmptyState
             brand
-            title={catalogCopy.subjects.emptyTitle}
-            body={catalogCopy.subjects.emptyBody}
+            title={
+              (subjects ?? []).length === 0
+                ? catalogCopy.subjects.emptyTitle
+                : catalogCopy.subjects.noResultsTitle
+            }
+            body={
+              (subjects ?? []).length === 0
+                ? catalogCopy.subjects.emptyBody
+                : catalogCopy.subjects.noResultsBody
+            }
             style={styles.empty}
           />
         ) : (
@@ -84,23 +92,25 @@ export function SubjectsListScreen({
                   onPress={() =>
                     navigation.getParent()?.navigate('SubjectDetail', {
                       subjectId: subject.id,
-                      title: subject.title,
+                      title: subject.name,
                     })
                   }
                 >
                   <View style={styles.row}>
                     <IconChip
-                      icon={subjectIcon(subject.iconKey)}
+                      icon="book-outline"
                       tone={index % 2 === 0 ? 'primary' : 'mint'}
                       size={48}
                     />
                     <View style={styles.texts}>
-                      <Text variant="subtitle" numberOfLines={1}>
-                        {subject.title}
+                      <Text variant="subtitle" numberOfLines={2}>
+                        {subject.name}
                       </Text>
                       <Text variant="caption">
-                        {subject.code} ·{' '}
-                        {catalogCopy.subjects.credits(subject.credits)}
+                        {catalogCopy.subjects.meta(
+                          yearTitle(subject.year),
+                          halfTitle(subject.half)
+                        )}
                       </Text>
                     </View>
                     <Ionicons
@@ -109,8 +119,6 @@ export function SubjectsListScreen({
                       color={colors.textSubtle}
                     />
                   </View>
-
-                  <View style={styles.meta}>{accessBadge(subject)}</View>
                 </Card>
               ))}
             </View>
@@ -141,9 +149,6 @@ const styles = StyleSheet.create({
   texts: {
     flex: 1,
     gap: spacing.xxs,
-  },
-  meta: {
-    marginTop: spacing.md,
   },
   empty: {
     marginTop: spacing.xxxl,

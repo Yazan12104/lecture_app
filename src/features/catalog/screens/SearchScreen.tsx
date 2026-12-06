@@ -7,25 +7,29 @@ import {
   BrandWatermark,
   Card,
   EmptyState,
+  ErrorState,
   IconChip,
+  LoadingState,
   Screen,
   Text,
   TextField,
 } from '@/shared/components';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
-import { directionalIcon, subjectIcon } from '@/shared/utils';
+import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
-import { subjects } from '../data/mock';
+import { halfTitle, yearTitle } from '../data/constants';
+import { useAllSubjects } from '../hooks';
 
 export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
   const [query, setQuery] = useState('');
-  const normalized = query.trim();
+  const normalized = query.trim().toLowerCase();
+  const { data, isPending, isError, refetch } = useAllSubjects();
+
+  const subjects = data ?? [];
   const items = normalized
-    ? subjects.filter(
-        (subject) =>
-          subject.title.includes(normalized) ||
-          subject.code.toLowerCase().includes(normalized.toLowerCase()),
+    ? subjects.filter((subject) =>
+        subject.name.toLowerCase().includes(normalized)
       )
     : subjects;
 
@@ -63,11 +67,27 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
           </Card>
         ) : null}
 
-        {normalized.length > 0 && items.length === 0 ? (
+        {isPending ? (
+          <LoadingState />
+        ) : isError ? (
+          <ErrorState
+            onRetry={() => {
+              void refetch();
+            }}
+          />
+        ) : items.length === 0 ? (
           <EmptyState
             brand
-            title={catalogCopy.search.emptyTitle}
-            body={catalogCopy.search.emptyBody}
+            title={
+              normalized.length > 0
+                ? catalogCopy.search.emptyTitle
+                : catalogCopy.subjects.emptyTitle
+            }
+            body={
+              normalized.length > 0
+                ? catalogCopy.search.emptyBody
+                : catalogCopy.subjects.emptyBody
+            }
             style={styles.empty}
           />
         ) : (
@@ -85,21 +105,22 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
                   onPress={() =>
                     navigation.navigate('SubjectDetail', {
                       subjectId: subject.id,
-                      title: subject.title,
+                      title: subject.name,
                     })
                   }
                 >
                   <View style={styles.row}>
-                    <IconChip
-                      icon={subjectIcon(subject.iconKey)}
-                      tone="primary"
-                      size={46}
-                    />
+                    <IconChip icon="book-outline" tone="primary" size={46} />
                     <View style={styles.texts}>
-                      <Text variant="bodyStrong" numberOfLines={1}>
-                        {subject.title}
+                      <Text variant="bodyStrong" numberOfLines={2}>
+                        {subject.name}
                       </Text>
-                      <Text variant="caption">{subject.code}</Text>
+                      <Text variant="caption">
+                        {catalogCopy.subjects.meta(
+                          yearTitle(subject.year),
+                          halfTitle(subject.half)
+                        )}
+                      </Text>
                     </View>
                     <Ionicons
                       name={directionalIcon.forward}
