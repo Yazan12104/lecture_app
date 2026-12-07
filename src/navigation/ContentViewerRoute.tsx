@@ -19,5 +19,7 @@ export function ContentViewerRoute() {
     );
   }
 
-  return <PdfViewerScreen title={title} />;
+  return (
+    <PdfViewerScreen contentId={contentId} type={type} title={title} />
+  );
 }

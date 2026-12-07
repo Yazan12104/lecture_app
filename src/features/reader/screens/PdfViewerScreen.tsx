@@ -1,6 +1,276 @@
-import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
-import { Button, Card, Screen, Text } from '@/shared/components';
-import { colors, gutter, spacing } from '@/shared/theme';
-export function PdfViewerScreen({ title = 'خطة الطوارئ 4' }: { title?: string }) { return <Screen edges={['top', 'bottom']} style={styles.screen}><View style={styles.top}><Ionicons name="chevron-forward" size={26} color={colors.textOnDark} /><Text variant="bodyStrong" color={colors.textOnDark} numberOfLines={1} style={styles.title}>{title}</Text><Text variant="caption" color={colors.textOnDarkMuted}>4 / 12</Text></View><View style={styles.body}><Card style={styles.page}><Ionicons name="document-text-outline" size={48} color={colors.primaryStrong} /><Text variant="subtitle">معاينة ملف PDF</Text><Text variant="body" color={colors.textMuted} align="center">سيظهر المستند الحقيقي هنا عند ربط رابط المحتوى الآمن.</Text></Card></View><View style={styles.controls}><Button label="السابق" onPress={() => undefined} variant="secondary" /><Button label="التالي" onPress={() => undefined} icon="arrow-back" iconPosition="end" /></View></Screen>; }
-const styles = StyleSheet.create({ screen: { backgroundColor: colors.navy }, top: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: gutter }, title: { flex: 1 }, body: { flex: 1, padding: gutter, backgroundColor: colors.surfaceSunken, justifyContent: 'center' }, page: { minHeight: 390, alignItems: 'center', justifyContent: 'center', gap: spacing.md }, controls: { flexDirection: 'row', justifyContent: 'space-between', padding: gutter, backgroundColor: colors.surface } });
+import { useNavigation } from '@react-navigation/native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { WebView } from 'react-native-webview';
+import type { WebViewMessageEvent } from 'react-native-webview';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import {
+  ErrorState,
+  Header,
+  IconButton,
+  Screen,
+  Text,
+} from '@/shared/components';
+import { colors, spacing } from '@/shared/theme';
+import type { PdfContentType } from '@/shared/types';
+
+import { readerCopy } from '../copy';
+import { preparePdfDocument } from '../lib/pdfAssets';
+import {
+  materialKindForType,
+  PdfUnavailableError,
+  type ReaderMaterialKind,
+} from '../lib/pdfSource';
+
+type PdfViewerScreenProps = {
+  contentId: string;
+  type: PdfContentType;
+  title?: string;
+};
+
+type Phase = 'loading' | 'ready' | 'error';
+
+type ViewerMessage = {
+  type?: string;
+  message?: string;
+};
+
+export function PdfViewerScreen({
+  contentId,
+  type,
+  title,
+}: PdfViewerScreenProps) {
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const webViewRef = useRef<WebView<object>>(null);
+  const lastPercent = useRef(0);
+
+  const [attempt, setAttempt] = useState(0);
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [progress, setProgress] = useState(0);
+  const [uri, setUri] = useState<string | null>(null);
+  const [directoryUri, setDirectoryUri] = useState<string | null>(null);
+  const [errorReason, setErrorReason] =
+    useState<PdfUnavailableError['reason']>('network');
+
+  const kind: ReaderMaterialKind = materialKindForType(type);
+  const isWeb = Platform.OS === 'web';
+
+  useEffect(() => {
+    if (isWeb) return;
+
+    let active = true;
+    lastPercent.current = 0;
+
+    void (async () => {
+      try {
+        const prepared = await preparePdfDocument({
+          kind,
+          id: contentId,
+          onProgress: (percent) => {
+            if (!active || percent === lastPercent.current) return;
+            lastPercent.current = percent;
+            setProgress(percent);
+          },
+        });
+
+        if (!active) return;
+        setProgress(100);
+        setDirectoryUri(prepared.directoryUri);
+        setUri(prepared.uri);
+      } catch (error) {
+        if (!active) return;
+        setErrorReason(
+          error instanceof PdfUnavailableError ? error.reason : 'network'
+        );
+        setPhase('error');
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [attempt, contentId, isWeb, kind]);
+
+  const handleMessage = (event: WebViewMessageEvent) => {
+    let message: ViewerMessage;
+    try {
+      message = JSON.parse(event.nativeEvent.data) as ViewerMessage;
+    } catch {
+      return;
+    }
+
+    if (message.type === 'ready') {
+      setPhase('ready');
+      return;
+    }
+
+    if (message.type === 'error') {
+      setErrorReason('network');
+      setPhase('error');
+    }
+  };
+
+  const rotate = () => {
+    webViewRef.current?.injectJavaScript(
+      'window.__pdfRotate && window.__pdfRotate(); true;'
+    );
+  };
+
+  const retry = () => {
+    setPhase('loading');
+    setProgress(0);
+    setUri(null);
+    setDirectoryUri(null);
+    setErrorReason('network');
+    setAttempt((value) => value + 1);
+  };
+
+  const loadingLabel =
+    progress >= 100
+      ? readerCopy.preparing
+      : progress > 0
+        ? readerCopy.downloading(progress)
+        : readerCopy.loading;
+
+  const errorContent =
+    errorReason === 'locked'
+      ? {
+          title: readerCopy.lockedTitle,
+          body: readerCopy.lockedBody,
+          retry: undefined,
+        }
+      : errorReason === 'missing'
+        ? {
+            title: readerCopy.missingTitle,
+            body: readerCopy.missingBody,
+            retry: undefined,
+          }
+        : {
+            title: readerCopy.errorTitle,
+            body: readerCopy.errorBody,
+            retry,
+          };
+
+  if (isWeb) {
+    return (
+      <Screen style={styles.screen}>
+        <Header
+          title={title ?? readerCopy.fallbackTitle}
+          onBack={() => navigation.goBack()}
+        />
+        <View style={styles.body}>
+          <ErrorState
+            title={readerCopy.webUnsupportedTitle}
+            body={readerCopy.webUnsupportedBody}
+          />
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen style={styles.screen}>
+      <Header
+        title={title ?? readerCopy.fallbackTitle}
+        onBack={() => navigation.goBack()}
+        right={
+          <IconButton
+            icon="refresh-outline"
+            label={readerCopy.rotate}
+            tone="onDark"
+            disabled={phase !== 'ready'}
+            onPress={rotate}
+          />
+        }
+      />
+
+      <View style={[styles.body, { paddingBottom: insets.bottom }]}>
+        {phase === 'error' ? (
+          <View style={styles.errorWrap}>
+            <ErrorState
+              title={errorContent.title}
+              body={errorContent.body}
+              onRetry={errorContent.retry}
+            />
+          </View>
+        ) : (
+          <>
+            {uri && directoryUri ? (
+              <WebView<object>
+                ref={webViewRef}
+                source={{ uri }}
+                originWhitelist={['*']}
+                javaScriptEnabled
+                domStorageEnabled={false}
+                allowFileAccess
+                allowFileAccessFromFileURLs
+                allowUniversalAccessFromFileURLs
+                allowingReadAccessToURL={directoryUri}
+                setBuiltInZoomControls
+                setDisplayZoomControls={false}
+                bounces={false}
+                overScrollMode="never"
+                onMessage={handleMessage}
+                onError={() => {
+                  setErrorReason('network');
+                  setPhase('error');
+                }}
+                style={styles.webView}
+              />
+            ) : null}
+
+            {phase === 'loading' ? (
+              <View style={styles.overlay}>
+                <ActivityIndicator size="large" color={colors.primaryStrong} />
+                <Text
+                  variant="bodyStrong"
+                  color={colors.textMuted}
+                  align="center"
+                >
+                  {loadingLabel}
+                </Text>
+              </View>
+            ) : null}
+          </>
+        )}
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    backgroundColor: colors.navy,
+  },
+  body: {
+    flex: 1,
+    backgroundColor: colors.surfaceSunken,
+  },
+  webView: {
+    flex: 1,
+    backgroundColor: colors.surfaceSunken,
+  },
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    padding: spacing.xxl,
+    backgroundColor: colors.surfaceSunken,
+  },
+  errorWrap: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+});

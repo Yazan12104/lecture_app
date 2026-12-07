@@ -1,0 +1,15 @@
+export const readerCopy = {
+  fallbackTitle: 'ملف PDF',
+  loading: 'جارٍ تجهيز الملف…',
+  downloading: (percent: number) => `جارٍ تنزيل الملف… ${percent}%`,
+  preparing: 'جارٍ تجهيز العرض…',
+  rotate: 'تدوير الصفحة',
+  errorTitle: 'تعذر فتح الملف',
+  errorBody: 'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+  missingTitle: 'الملف غير متوفر',
+  missingBody: 'لم يعد هذا الملف موجوداً على الخادم. حاول لاحقاً.',
+  lockedTitle: 'الملف غير متاح',
+  lockedBody: 'هذا الملف مقفل. يلزم تفعيل الوصول إلى المادة لعرضه.',
+  webUnsupportedTitle: 'عارض الملفات غير متاح',
+  webUnsupportedBody: 'عارض ملفات PDF متاح داخل تطبيق الهاتف فقط.',
+} as const;
