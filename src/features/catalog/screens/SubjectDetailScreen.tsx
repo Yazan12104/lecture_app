@@ -13,12 +13,13 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
+import { useQuizProgressSummary } from '@/shared/store/quizStorage';
 import type { ContentSection } from '@/shared/types';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import type { SubjectContent } from '../api';
-import { catalogCopy } from '../copy';
+import { catalogCopy, contentProgressLabel } from '../copy';
 import { halfTitle, yearTitle } from '../data/constants';
 import { useSubject, useSubjectContent } from '../hooks';
 
@@ -63,7 +64,11 @@ type Notice = {
   body: string;
 };
 
-function sectionHint(section: ContentSection, content: SubjectContent): string {
+function sectionHint(
+  section: ContentSection,
+  content: SubjectContent,
+  bankProgressLabel?: string
+): string {
   switch (section) {
     case 'emergency_plans':
       return catalogCopy.detail.sectionHints.emergency_plans(
@@ -81,9 +86,15 @@ function sectionHint(section: ContentSection, content: SubjectContent): string {
         content.past_exams.filter((item) => item.is_locked).length
       );
     case 'question_bank':
-      return catalogCopy.detail.sectionHints.question_bank(
-        content.question_bank !== null,
-        content.question_bank?.is_locked ?? false
+      if (!content.question_bank) {
+        return catalogCopy.detail.sectionHints.question_bank(false, false);
+      }
+      if (content.question_bank.is_locked) {
+        return catalogCopy.detail.sectionHints.question_bank(true, true);
+      }
+      return (
+        bankProgressLabel ??
+        catalogCopy.detail.sectionHints.question_bank(true, false)
       );
   }
 }
@@ -99,6 +110,12 @@ export function SubjectDetailScreen({
   const contentQuery = useSubjectContent(subjectId);
   const subject = subjectQuery.data;
   const content = contentQuery.data;
+
+  const bankId = content?.question_bank?.id;
+  const bankProgress = useQuizProgressSummary(bankId ? [bankId] : []);
+  const bankProgressLabel = bankId
+    ? contentProgressLabel(bankProgress[bankId])
+    : undefined;
 
   const totalCount = content
     ? content.emergency_plans.length +
@@ -245,7 +262,7 @@ export function SubjectDetailScreen({
                             {catalogCopy.detail.sections[section]}
                           </Text>
                           <Text variant="caption" numberOfLines={1}>
-                            {sectionHint(section, content)}
+                            {sectionHint(section, content, bankProgressLabel)}
                           </Text>
                         </View>
                       </Card>

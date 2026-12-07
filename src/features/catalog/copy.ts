@@ -72,6 +72,11 @@ export const catalogCopy = {
     sheetBody:
       'لا يمكن فتح هذا المحتوى حالياً. سيُتاح عند تفعيل الوصول إلى المادة.',
     closeAction: 'حسناً',
+    progress: {
+      answeredOf: (answered: number, total: number) =>
+        `أجبت ${answered} من ${total}`,
+      answered: (answered: number) => `أجبت ${answered} سؤالاً`,
+    },
   },
   search: {
     placeholder: 'ابحث عن مادة',
@@ -113,4 +118,20 @@ function examCount(count: number, locked: number): string {
             : `${count} نموذجاً`;
 
   return locked > 0 && count > 0 ? `${base} · ${locked} مقفل` : base;
+}
+
+/** Answered label for a quiz card; totals are only known after first open. */
+export function contentProgressLabel(
+  summary: { answered: number; total: number | null } | undefined
+): string | undefined {
+  if (!summary || summary.answered <= 0) return undefined;
+
+  if (summary.total !== null) {
+    return catalogCopy.contentList.progress.answeredOf(
+      summary.answered,
+      summary.total
+    );
+  }
+
+  return catalogCopy.contentList.progress.answered(summary.answered);
 }

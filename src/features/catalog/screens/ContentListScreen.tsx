@@ -15,11 +15,12 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
+import { useQuizProgressSummary } from '@/shared/store/quizStorage';
 import type { ContentSection, ContentType } from '@/shared/types';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
-import { catalogCopy } from '../copy';
+import { catalogCopy, contentProgressLabel } from '../copy';
 import { useSectionContent, useSubject } from '../hooks';
 
 const contentTypes: Record<ContentSection, ContentType> = {
@@ -40,6 +41,7 @@ export function ContentListScreen({
   const contentQuery = useSectionContent(subjectId, section);
 
   const items = contentQuery.data ?? [];
+  const progressSummary = useQuizProgressSummary(items.map((item) => item.id));
 
   const open = (item: (typeof items)[number]) => {
     const itemTitle =
@@ -90,6 +92,9 @@ export function ContentListScreen({
             items.map((item, index) => {
               const itemTitle =
                 item.title ?? catalogCopy.detail.sections.question_bank;
+              const progressLabel = item.locked
+                ? undefined
+                : contentProgressLabel(progressSummary[item.id]);
 
               return (
                 <Card key={item.id} onPress={() => open(item)}>
@@ -115,6 +120,14 @@ export function ContentListScreen({
                       <Text variant="caption">
                         {catalogCopy.detail.sections[section]}
                       </Text>
+                      {progressLabel ? (
+                        <Text
+                          variant="caption"
+                          color={colors.primaryStrong}
+                        >
+                          {progressLabel}
+                        </Text>
+                      ) : null}
                     </View>
 
                     {item.locked ? (

@@ -129,6 +129,34 @@ export type ContentProgress = {
   updatedAt: string;
 };
 
+/** One MCQ from a past exam or a subject's question bank. */
+export type QuizQuestion = {
+  question: string;
+  answers: string[];
+  right_answer: string;
+  hint?: string;
+};
+
+export type QuizPayload = {
+  questions: QuizQuestion[];
+};
+
+export type QuizContentType = 'past_exam' | 'question_bank';
+
+/** Local, per-user practice state for one exam or question bank. */
+export type QuizProgress = {
+  /** Question index → the answer text the student chose. */
+  answers: Record<number, string>;
+  /** Zero-based page of 10 questions. */
+  page: number;
+  updatedAt: string;
+};
+
+export type QuizProgressSummary = {
+  answered: number;
+  total: number | null;
+};
+
 export type SubjectSection = {
   section: ContentSection;
   type: ContentType;

@@ -105,7 +105,7 @@ const rootRoutes: RouteItem[] = [
       }),
   },
   {
-    label: 'ContentViewer — HTML',
+    label: 'ContentViewer — Quiz',
     detail: 'type: past_exam',
     run: (nav) =>
       nav.navigate('ContentViewer', {

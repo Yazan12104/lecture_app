@@ -1,0 +1,41 @@
+export const quizCopy = {
+  titles: {
+    past_exam: 'امتحان سابق',
+    question_bank: 'بنك الأسئلة',
+  },
+  countLabel: (count: number) =>
+    count === 1 ? 'سؤال واحد' : count === 2 ? 'سؤالان' : `${count} سؤالاً`,
+  progress: (answered: number, total: number) =>
+    `أجبت عن ${answered} من ${total}`,
+  questionNumber: (index: number) => `السؤال ${index}`,
+  correct: 'إجابة صحيحة',
+  wrong: 'إجابة خاطئة',
+  hintLabel: 'تلميح',
+  page: (page: number, total: number) => `صفحة ${page} من ${total}`,
+  previousPage: 'السابق',
+  nextPage: 'التالي',
+  showResult: 'عرض النتيجة',
+  offline: 'أنت تعرض نسخة محفوظة على الجهاز.',
+  emptyTitle: 'لا توجد أسئلة',
+  emptyBody: 'لم تتم إضافة أسئلة إلى هذا المحتوى بعد.',
+  errors: {
+    loadTitle: 'تعذّر تحميل الأسئلة',
+    loadBody: 'تحقّق من اتصالك بالإنترنت ثم حاول مرة أخرى.',
+  },
+  result: {
+    title: 'النتيجة',
+    scoreOf: (correct: number, total: number) => `${correct} من ${total}`,
+    percentage: (value: number) => `${value}%`,
+    correct: 'صحيحة',
+    wrong: 'خاطئة',
+    unanswered: 'بدون إجابة',
+    reviewTitle: 'مراجعة الأخطاء',
+    noWrong: 'لا توجد أخطاء للمراجعة.',
+    yourAnswer: 'إجابتك',
+    correctAnswer: 'الإجابة الصحيحة',
+    notAnswered: 'لم تُجب',
+    perfect: 'أحسنت! أجبت عن جميع الأسئلة بشكل صحيح.',
+    retry: 'إعادة المحاولة',
+    back: 'العودة للمحتوى',
+  },
+} as const;
