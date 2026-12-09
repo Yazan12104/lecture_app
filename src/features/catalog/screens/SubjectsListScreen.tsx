@@ -15,7 +15,7 @@ import {
   TextField,
 } from '@/shared/components';
 import { colors, gutter, spacing } from '@/shared/theme';
-import { directionalIcon } from '@/shared/utils';
+import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
 import { halfTitle, yearTitle } from '../data/constants';
@@ -31,6 +31,7 @@ export function SubjectsListScreen({
     data: subjects,
     isPending,
     isError,
+    error,
     refetch,
   } = useSubjects({ year, half });
 
@@ -60,6 +61,7 @@ export function SubjectsListScreen({
           <LoadingState />
         ) : isError ? (
           <ErrorState
+            {...apiErrorCopy(error)}
             onRetry={() => {
               void refetch();
             }}

@@ -83,6 +83,7 @@ const serverCodes: Record<string, ApiErrorCode> = {
   UNAUTHORIZED: 'UNAUTHORIZED',
   DUPLICATE_TX: 'DUPLICATE_TX',
   URL_EXPIRED: 'URL_EXPIRED',
+  RATE_LIMITED: 'RATE_LIMITED',
 };
 
 function mapServerCode(code: string | undefined): ApiErrorCode {
@@ -156,9 +157,11 @@ async function request<T>(
       const envelope = readEnvelope(payload);
       throw new ApiError(envelope.message ?? `HTTP ${response.status}`, {
         code:
-          response.status === 403 && !envelope.code
-            ? 'FORBIDDEN'
-            : mapServerCode(envelope.code),
+          response.status === 429
+            ? 'RATE_LIMITED'
+            : response.status === 403 && !envelope.code
+              ? 'FORBIDDEN'
+              : mapServerCode(envelope.code),
         status: response.status,
         details: payload,
       });

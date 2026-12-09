@@ -12,14 +12,16 @@ import {
   ErrorState,
   Header,
   LoadingState,
+  PriceTag,
   Screen,
   Text,
 } from '@/shared/components';
 import { useQuizProgressSummary } from '@/shared/store/quizStorage';
 import type { ContentSection, ContentType } from '@/shared/types';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
-import { directionalIcon } from '@/shared/utils';
+import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
+import type { CatalogContentItem } from '../api';
 import { catalogCopy, contentProgressLabel } from '../copy';
 import { useSectionContent, useSubject } from '../hooks';
 
@@ -30,12 +32,25 @@ const contentTypes: Record<ContentSection, ContentType> = {
   question_bank: 'question_bank',
 };
 
+function purchaseTableName(section: ContentSection): string {
+  switch (section) {
+    case 'summaries':
+      return 'summuries';
+    case 'emergency_plans':
+      return 'emergency_plan';
+    case 'past_exams':
+      return 'past_exams';
+    case 'question_bank':
+      return 'questions_banks';
+  }
+}
+
 export function ContentListScreen({
   navigation,
   route,
 }: RootStackScreenProps<'ContentList'>) {
   const { subjectId, section } = route.params;
-  const [lockedTitle, setLockedTitle] = useState<string | null>(null);
+  const [lockedItem, setLockedItem] = useState<CatalogContentItem | null>(null);
 
   const subjectQuery = useSubject(subjectId);
   const contentQuery = useSectionContent(subjectId, section);
@@ -49,7 +64,7 @@ export function ContentListScreen({
       catalogCopy.detail.sections.question_bank;
 
     if (item.locked) {
-      setLockedTitle(itemTitle);
+      setLockedItem(item);
       return;
     }
 
@@ -77,6 +92,7 @@ export function ContentListScreen({
             <LoadingState />
           ) : contentQuery.isError ? (
             <ErrorState
+              {...apiErrorCopy(contentQuery.error)}
               onRetry={() => {
                 void contentQuery.refetch();
               }}
@@ -131,12 +147,14 @@ export function ContentListScreen({
                     </View>
 
                     {item.locked ? (
-                      <Badge
-                        label={catalogCopy.contentList.lockedBadge}
-                        tone="warning"
-                        icon="lock-closed"
-                        style={styles.badge}
-                      />
+                      <View style={styles.trailing}>
+                        <Badge
+                          label={catalogCopy.contentList.lockedBadge}
+                          tone="warning"
+                          icon="lock-closed"
+                        />
+                        <PriceTag amount={item.price} size="sm" />
+                      </View>
                     ) : (
                       <Ionicons
                         name={directionalIcon.forward}
@@ -153,21 +171,42 @@ export function ContentListScreen({
       </Screen>
 
       <BottomSheet
-        visible={lockedTitle !== null}
-        onClose={() => setLockedTitle(null)}
+        visible={lockedItem !== null}
+        onClose={() => setLockedItem(null)}
         title={catalogCopy.contentList.sheetTitle}
       >
-        {lockedTitle ? (
-          <Text variant="bodyStrong" style={styles.sheetItem}>
-            {lockedTitle}
-          </Text>
+        {lockedItem ? (
+          <>
+            <Text variant="bodyStrong" style={styles.sheetItem}>
+              {lockedItem.title ??
+                catalogCopy.detail.sections.question_bank}
+            </Text>
+            <View style={styles.sheetPrice}>
+              <Text variant="bodyStrong">
+                {catalogCopy.contentList.priceLabel}
+              </Text>
+              <PriceTag amount={lockedItem.price} size="lg" />
+            </View>
+          </>
         ) : null}
         <Text variant="body" color={colors.textMuted} style={styles.sheetText}>
           {catalogCopy.contentList.sheetBody}
         </Text>
         <Button
-          label={catalogCopy.contentList.closeAction}
-          onPress={() => setLockedTitle(null)}
+          label={catalogCopy.contentList.buyAction}
+          onPress={() => {
+            const item = lockedItem;
+            setLockedItem(null);
+            if (item) {
+              navigation.navigate('UnlockSubject', {
+                tableName: purchaseTableName(section),
+                itemId: item.id,
+                title:
+                  item.title ?? catalogCopy.detail.sections.question_bank,
+                price: item.price,
+              });
+            }
+          }}
           fullWidth
         />
       </BottomSheet>
@@ -204,7 +243,9 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.xxs,
   },
-  badge: {
+  trailing: {
+    alignItems: 'center',
+    gap: spacing.xs,
     alignSelf: 'center',
   },
   empty: {
@@ -212,6 +253,12 @@ const styles = StyleSheet.create({
   },
   sheetItem: {
     marginBottom: spacing.xs,
+  },
+  sheetPrice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
   },
   sheetText: {
     marginBottom: spacing.lg,

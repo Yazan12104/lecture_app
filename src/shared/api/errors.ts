@@ -9,6 +9,7 @@ export type ApiErrorCode =
   | 'LOCKED'
   | 'DUPLICATE_TX'
   | 'URL_EXPIRED'
+  | 'RATE_LIMITED'
   | 'UNKNOWN';
 
 type ApiErrorOptions = {

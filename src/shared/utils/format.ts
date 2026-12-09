@@ -7,12 +7,11 @@ export function formatNumber(value: number): string {
 }
 
 /**
- * Backend prices arrive in minor units (design doc §3.2).
- * Q7 is still open; v1 renders "250 ETB" with Latin digits.
+ * Backend prices are stored as `NUMERIC(10, 2)` in major currency units.
  */
-export function formatPrice(minorUnits: number, currency = 'ETB'): string {
-  if (minorUnits <= 0) return commonCopy.pricing.free;
-  return `${formatNumber(minorUnits / 100)} ${currency}`;
+export function formatPrice(amount: number, currency = 'SYP'): string {
+  if (amount <= 0) return commonCopy.pricing.free;
+  return `${formatNumber(amount)} ${currency}`;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('ar-ET-u-ca-gregory-nu-latn', {

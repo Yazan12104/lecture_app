@@ -66,6 +66,8 @@ export const catalogCopy = {
     fallbackTitle: 'المحتوى',
     fallbackItemTitle: 'محتوى',
     lockedBadge: 'مقفل',
+    priceLabel: 'سعر المحتوى',
+    buyAction: 'شراء هذا المحتوى',
     emptyTitle: 'لا يوجد محتوى',
     emptyBody: 'لم تتم إضافة محتوى إلى هذا القسم بعد.',
     sheetTitle: 'هذا المحتوى مقفل',

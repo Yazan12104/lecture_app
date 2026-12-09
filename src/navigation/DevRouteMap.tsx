@@ -120,28 +120,28 @@ const rootRoutes: RouteItem[] = [
   },
   {
     label: 'UnlockSubject',
-    detail: 'subjectId: subject-1',
-    run: (nav) => nav.navigate('UnlockSubject', { subjectId: 'subject-1' }),
+    detail: 'individual content',
+    run: (nav) => nav.navigate('UnlockSubject', { tableName: 'past_exams', itemId: 'item-1' }),
   },
   {
     label: 'PaymentInstructions',
-    detail: 'orderId: order-1',
-    run: (nav) => nav.navigate('PaymentInstructions', { orderId: 'order-1' }),
+    detail: 'individual content',
+    run: (nav) => nav.navigate('PaymentInstructions', { tableName: 'past_exams', itemId: 'item-1' }),
   },
   {
     label: 'SubmitTransaction',
-    detail: 'orderId: order-1',
-    run: (nav) => nav.navigate('SubmitTransaction', { orderId: 'order-1' }),
+    detail: 'individual content',
+    run: (nav) => nav.navigate('SubmitTransaction', { tableName: 'past_exams', itemId: 'item-1' }),
   },
   {
     label: 'OrderSubmitted',
-    detail: 'orderId: order-1',
-    run: (nav) => nav.navigate('OrderSubmitted', { orderId: 'order-1' }),
+    detail: 'paymentId: payment-1',
+    run: (nav) => nav.navigate('OrderSubmitted', { paymentId: 'payment-1' }),
   },
   {
     label: 'OrderDetail',
-    detail: 'orderId: order-1',
-    run: (nav) => nav.navigate('OrderDetail', { orderId: 'order-1' }),
+    detail: 'paymentId: payment-1',
+    run: (nav) => nav.navigate('OrderDetail', { paymentId: 'payment-1' }),
   },
   {
     label: 'MySubjects',

@@ -30,6 +30,7 @@ export type StudyMaterial = {
   subject_name: string;
   is_locked: boolean;
   price: number;
+  can_access?: boolean;
   file_url: string | null;
 };
 
@@ -39,6 +40,7 @@ export type PastExam = {
   title: string;
   is_locked: boolean;
   price: number;
+  can_access?: boolean;
 };
 
 export type QuestionBank = {
@@ -46,6 +48,7 @@ export type QuestionBank = {
   subject_id: string;
   is_locked: boolean;
   price: number;
+  can_access?: boolean;
 };
 
 export type SubjectContent = {
@@ -59,6 +62,7 @@ export type CatalogContentItem = {
   id: string;
   title: string | null;
   locked: boolean;
+  price: number;
 };
 
 export type SubjectFilters = {
@@ -106,7 +110,10 @@ export async function listStudyMaterials(
     query: { subject_id: subjectId, page: 1, limit: PAGE_LIMIT },
   });
 
-  return response.data.items;
+  return response.data.items.map((item) => ({
+    ...item,
+    price: Number(item.price),
+  }));
 }
 
 export async function listPastExams(subjectId: string): Promise<PastExam[]> {
@@ -116,7 +123,10 @@ export async function listPastExams(subjectId: string): Promise<PastExam[]> {
     query: { subject_id: subjectId, page: 1, limit: PAGE_LIMIT },
   });
 
-  return response.data.past_exams;
+  return response.data.past_exams.map((item) => ({
+    ...item,
+    price: Number(item.price),
+  }));
 }
 
 export async function getQuestionBank(
@@ -126,7 +136,7 @@ export async function getQuestionBank(
     const response = await api.get<Envelope<QuestionBank>>(
       `/questions-banks/subject/${subjectId}`
     );
-    return response.data;
+    return { ...response.data, price: Number(response.data.price) };
   } catch (error) {
     // A subject may simply have no bank yet; that is not an error state.
     if (error instanceof ApiError && error.status === 404) return null;
@@ -162,7 +172,8 @@ export async function listSectionContent(
       return items.map((item) => ({
         id: item.id,
         title: item.title,
-        locked: item.is_locked,
+        locked: item.is_locked && item.can_access !== true,
+        price: item.price,
       }));
     }
     case 'summaries': {
@@ -170,7 +181,8 @@ export async function listSectionContent(
       return items.map((item) => ({
         id: item.id,
         title: item.title,
-        locked: item.is_locked,
+        locked: item.is_locked && item.can_access !== true,
+        price: item.price,
       }));
     }
     case 'past_exams': {
@@ -178,13 +190,14 @@ export async function listSectionContent(
       return items.map((item) => ({
         id: item.id,
         title: item.title,
-        locked: item.is_locked,
+        locked: item.is_locked && item.can_access !== true,
+        price: item.price,
       }));
     }
     case 'question_bank': {
       const bank = await getQuestionBank(subjectId);
       return bank
-        ? [{ id: bank.id, title: null, locked: bank.is_locked }]
+        ? [{ id: bank.id, title: null, locked: bank.is_locked && bank.can_access !== true, price: bank.price }]
         : [];
     }
   }

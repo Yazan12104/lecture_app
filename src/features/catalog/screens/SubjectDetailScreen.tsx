@@ -10,13 +10,14 @@ import {
   ErrorState,
   Header,
   LoadingState,
+  PriceTag,
   Screen,
   Text,
 } from '@/shared/components';
 import { useQuizProgressSummary } from '@/shared/store/quizStorage';
 import type { ContentSection } from '@/shared/types';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
-import { directionalIcon } from '@/shared/utils';
+import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import type { SubjectContent } from '../api';
 import { catalogCopy, contentProgressLabel } from '../copy';
@@ -62,6 +63,12 @@ const sectionOrder: ContentSection[] = [
 type Notice = {
   title: string;
   body: string;
+  price?: number;
+  purchase?: {
+    tableName: string;
+    itemId: string;
+    title: string;
+  };
 };
 
 function sectionHint(
@@ -124,10 +131,10 @@ export function SubjectDetailScreen({
       (content.question_bank ? 1 : 0)
     : 0;
   const availableCount = content
-    ? content.emergency_plans.filter((item) => !item.is_locked).length +
-      content.summaries.filter((item) => !item.is_locked).length +
-      content.past_exams.filter((item) => !item.is_locked).length +
-      (content.question_bank && !content.question_bank.is_locked ? 1 : 0)
+    ? content.emergency_plans.filter((item) => !item.is_locked || item.can_access === true).length +
+      content.summaries.filter((item) => !item.is_locked || item.can_access === true).length +
+      content.past_exams.filter((item) => !item.is_locked || item.can_access === true).length +
+      (content.question_bank && (!content.question_bank.is_locked || content.question_bank.can_access === true) ? 1 : 0)
     : 0;
 
   const openSection = (section: ContentSection) => {
@@ -142,10 +149,16 @@ export function SubjectDetailScreen({
         });
         return;
       }
-      if (bank.is_locked) {
+      if (bank.is_locked && bank.can_access !== true) {
         setNotice({
           title: catalogCopy.detail.lockedTitle,
           body: catalogCopy.detail.lockedBody,
+          price: bank.price,
+          purchase: {
+            tableName: 'questions_banks',
+            itemId: bank.id,
+            title: catalogCopy.detail.sections.question_bank,
+          },
         });
         return;
       }
@@ -185,6 +198,7 @@ export function SubjectDetailScreen({
             <LoadingState />
           ) : subjectQuery.isError ? (
             <ErrorState
+              {...apiErrorCopy(subjectQuery.error)}
               onRetry={() => {
                 void subjectQuery.refetch();
               }}
@@ -222,6 +236,7 @@ export function SubjectDetailScreen({
                 <LoadingState />
               ) : contentQuery.isError ? (
                 <ErrorState
+                  {...apiErrorCopy(contentQuery.error)}
                   onRetry={() => {
                     void contentQuery.refetch();
                   }}
@@ -280,14 +295,39 @@ export function SubjectDetailScreen({
         onClose={() => setNotice(null)}
         title={notice?.title}
       >
+        {notice?.price !== undefined ? (
+          <View style={styles.sheetPrice}>
+            <Text variant="bodyStrong">
+              {catalogCopy.contentList.priceLabel}
+            </Text>
+            <PriceTag amount={notice.price} size="lg" />
+          </View>
+        ) : null}
         <Text variant="body" color={colors.textMuted} style={styles.sheetText}>
           {notice?.body}
         </Text>
-        <Button
-          label={catalogCopy.contentList.closeAction}
-          onPress={() => setNotice(null)}
-          fullWidth
-        />
+        <View style={styles.sheetActions}>
+          {notice?.purchase ? (
+            <Button
+              label={catalogCopy.contentList.buyAction}
+              onPress={() => {
+                const purchase = notice.purchase;
+                const price = notice.price;
+                setNotice(null);
+                if (purchase) {
+                  navigation.navigate('UnlockSubject', { ...purchase, price });
+                }
+              }}
+              fullWidth
+            />
+          ) : null}
+          <Button
+            label={catalogCopy.contentList.closeAction}
+            variant={notice?.purchase ? 'ghost' : undefined}
+            onPress={() => setNotice(null)}
+            fullWidth
+          />
+        </View>
       </BottomSheet>
     </>
   );
@@ -348,5 +388,14 @@ const styles = StyleSheet.create({
   },
   sheetText: {
     marginBottom: spacing.lg,
+  },
+  sheetPrice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+  },
+  sheetActions: {
+    gap: spacing.sm,
   },
 });

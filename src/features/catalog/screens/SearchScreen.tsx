@@ -15,7 +15,7 @@ import {
   TextField,
 } from '@/shared/components';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
-import { directionalIcon } from '@/shared/utils';
+import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
 import { halfTitle, yearTitle } from '../data/constants';
@@ -24,7 +24,7 @@ import { useAllSubjects } from '../hooks';
 export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
   const [query, setQuery] = useState('');
   const normalized = query.trim().toLowerCase();
-  const { data, isPending, isError, refetch } = useAllSubjects();
+  const { data, isPending, isError, error, refetch } = useAllSubjects();
 
   const subjects = data ?? [];
   const items = normalized
@@ -71,6 +71,7 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
           <LoadingState />
         ) : isError ? (
           <ErrorState
+            {...apiErrorCopy(error)}
             onRetry={() => {
               void refetch();
             }}

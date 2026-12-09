@@ -6,7 +6,7 @@ export const commonCopy = {
   appName: 'تطبيق علم النفس',
   pricing: {
     free: 'مجاناً',
-    currency: 'ETB',
+    currency: 'SYP',
   },
   actions: {
     retry: 'إعادة المحاولة',
@@ -37,6 +37,8 @@ export const commonCopy = {
     offlineBody: 'أعد الاتصال ثم حاول مرة أخرى.',
     unavailableTitle: 'الخدمة غير متاحة حالياً',
     unavailableBody: 'نعمل على تجهيز هذه الخدمة. حاول مرة أخرى لاحقاً.',
+    rateLimitedTitle: 'طلبات كثيرة خلال وقت قصير',
+    rateLimitedBody: 'انتظر قليلاً ثم حاول مرة أخرى.',
   },
   time: {
     justNow: 'الآن',

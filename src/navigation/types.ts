@@ -63,11 +63,12 @@ export type RootStackParamList = {
   };
   Search: undefined;
 
-  UnlockSubject: { subjectId: string };
-  PaymentInstructions: { orderId: string };
-  SubmitTransaction: { orderId: string };
-  OrderSubmitted: { orderId: string };
-  OrderDetail: { orderId: string };
+  UnlockSubject: { tableName: string; itemId: string; title?: string; price?: number };
+  Packages: undefined;
+  PaymentInstructions: { tableName: string; itemId: string; title?: string; price?: number };
+  SubmitTransaction: { tableName: string; itemId: string; title?: string; price?: number };
+  OrderSubmitted: { paymentId: string };
+  OrderDetail: { paymentId: string };
 
   MySubjects: undefined;
   EditProfile: undefined;

@@ -19,6 +19,7 @@ import {
   OrderDetailScreen,
   OrderSubmittedScreen,
   PaymentInstructionsScreen,
+  PackagesScreen,
   SubmitTransactionScreen,
   UnlockSubjectScreen,
 } from '@/features/purchase';
@@ -102,6 +103,7 @@ export function RootNavigator() {
             component={UnlockSubjectScreen}
             options={{ presentation: 'modal', title: screenTitles.main.unlockSubject }}
           />
+          <Stack.Screen name="Packages" component={PackagesScreen} options={{ title: 'الباقات' }} />
           <Stack.Screen
             name="PaymentInstructions"
             component={PaymentInstructionsScreen}

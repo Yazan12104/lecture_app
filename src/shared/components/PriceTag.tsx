@@ -7,7 +7,7 @@ import { formatNumber } from '@/shared/utils';
 import { Text } from './Text';
 
 type PriceTagProps = {
-  /** Minor units, per the backend contract. */
+  /** Major currency units, per the backend contract. */
   amount: number;
   currency?: string;
   size?: 'sm' | 'md' | 'lg';
@@ -37,7 +37,7 @@ export function PriceTag({
   return (
     <View
       style={[styles.base, style]}
-      accessibilityLabel={`${formatNumber(amount / 100)} ${currency}`}
+      accessibilityLabel={`${formatNumber(amount)} ${currency}`}
     >
       <Text
         style={[
@@ -45,7 +45,7 @@ export function PriceTag({
           { fontSize: sizes[size].amount, lineHeight: sizes[size].amount * 1.4 },
         ]}
       >
-        {formatNumber(amount / 100)}
+        {formatNumber(amount)}
       </Text>
       <Text
         variant="caption"
