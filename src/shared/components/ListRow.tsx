@@ -91,12 +91,12 @@ export function ListRow({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: touchTarget + 12,
+    minHeight: touchTarget + 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.md + 2,
     backgroundColor: colors.surface,
   },
   divider: {

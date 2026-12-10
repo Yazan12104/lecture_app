@@ -15,9 +15,9 @@ type PriceTagProps = {
 };
 
 const sizes = {
-  sm: { amount: 15, currency: 11 },
-  md: { amount: 18, currency: 12 },
-  lg: { amount: 24, currency: 13 },
+  sm: { amount: 14, currency: 11 },
+  md: { amount: 16, currency: 11 },
+  lg: { amount: 21, currency: 12 },
 } as const;
 
 export function PriceTag({

@@ -86,11 +86,11 @@ export function Card({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: radii.lg,
+    borderRadius: radii.md,
     borderWidth: 1,
   },
   padded: {
-    padding: spacing.lg,
+    padding: spacing.md,
   },
   pressed: {
     opacity: 0.85,

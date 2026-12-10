@@ -113,7 +113,7 @@ export function SubjectsListScreen({
                     <IconChip
                       icon="book-outline"
                       tone={index % 2 === 0 ? 'primary' : 'mint'}
-                      size={48}
+                      size={40}
                     />
                     <View style={styles.texts}>
                       <Text variant="subtitle" numberOfLines={2}>

@@ -87,9 +87,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     direction: "ltr",
     paddingHorizontal: gutter,
-    paddingBottom: spacing.xxl,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    paddingBottom: spacing.lg,
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
   },
   navy: {
     backgroundColor: colors.navy,
@@ -118,6 +118,6 @@ const styles = StyleSheet.create({
   },
   children: {
     zIndex: 1,
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
   },
 });

@@ -40,11 +40,11 @@ export function SearchBar({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    gap: spacing.sm + 2,
+    paddingHorizontal: spacing.md + 2,
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
   },
@@ -52,8 +52,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tune: {
-    width: 34,
-    height: 34,
+    width: 30,
+    height: 30,
     borderRadius: radii.circle,
     alignItems: 'center',
     justifyContent: 'center',

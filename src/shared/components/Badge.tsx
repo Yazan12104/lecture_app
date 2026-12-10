@@ -74,11 +74,11 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 4,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
+    paddingVertical: 2,
     borderRadius: radii.pill,
   },
   label: {
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 17,
   },
 });

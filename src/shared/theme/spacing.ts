@@ -13,7 +13,7 @@ export const spacing = {
 } as const;
 
 /** Screen side padding, kept separate so every screen aligns. */
-export const gutter = spacing.xl;
+export const gutter = spacing.lg;
 
 /** Minimum touch target (B0.7). */
 export const touchTarget = 44;

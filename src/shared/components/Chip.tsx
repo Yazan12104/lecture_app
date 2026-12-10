@@ -77,8 +77,8 @@ const styles = StyleSheet.create({
     gap: 5,
     borderRadius: radii.pill,
     borderWidth: 1,
-    paddingHorizontal: 14,
-    minHeight: 38,
+    paddingHorizontal: 12,
+    minHeight: 34,
   },
   selected: {
     backgroundColor: colors.primarySoft,
@@ -89,8 +89,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   label: {
-    fontSize: 14,
-    lineHeight: 22,
+    fontSize: 13,
+    lineHeight: 20,
   },
   pressed: {
     opacity: 0.75,

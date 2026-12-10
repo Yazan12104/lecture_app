@@ -123,7 +123,7 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
                   }
                 >
                   <View style={styles.row}>
-                    <IconChip icon="book-outline" tone="primary" size={46} />
+                    <IconChip icon="book-outline" tone="primary" size={40} />
                     <View style={styles.texts}>
                       <Text variant="bodyStrong" numberOfLines={2}>
                         {subject.name}

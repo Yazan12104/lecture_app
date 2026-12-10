@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, radii, touchTarget } from '@/shared/theme';
+import { colors, radii } from '@/shared/theme';
 
 import { Text } from './Text';
 
@@ -67,21 +67,21 @@ const foreground: Record<ButtonVariant, string> = {
 };
 
 const heights: Record<ButtonSize, number> = {
-  sm: touchTarget,
-  md: 52,
-  lg: 56,
+  sm: 40,
+  md: 46,
+  lg: 50,
 };
 
 const paddings: Record<ButtonSize, number> = {
-  sm: 16,
-  md: 20,
-  lg: 24,
+  sm: 14,
+  md: 18,
+  lg: 22,
 };
 
 const iconSizes: Record<ButtonSize, number> = {
-  sm: 18,
-  md: 20,
-  lg: 20,
+  sm: 16,
+  md: 18,
+  lg: 18,
 };
 
 export function Button({
@@ -112,6 +112,7 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       disabled={isDisabled}
+      hitSlop={size === 'sm' ? 4 : undefined}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [

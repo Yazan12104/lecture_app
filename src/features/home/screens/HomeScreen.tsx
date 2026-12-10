@@ -28,7 +28,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
         brand
         title={homeCopy.greeting}
         subtitle={homeCopy.subtitle}
-        right={<Avatar name={homeCopy.name} size={44} />}
+        right={<Avatar name={homeCopy.name} size={38} />}
       >
         <SearchBar
           placeholder={homeCopy.searchPlaceholder}
@@ -113,7 +113,7 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
               style={styles.subjectCell}
               contentStyle={styles.subjectCard}
             >
-              <IconChip icon={subject.icon} tone="primary" size={44} />
+              <IconChip icon={subject.icon} tone="primary" size={38} />
               <Text
                 variant="bodyStrong"
                 numberOfLines={2}
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   body: {
     direction: 'ltr',
     padding: gutter,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   orderRow: {
     flexDirection: 'row',
@@ -179,8 +179,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   orderIcon: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -199,8 +199,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   play: {
-    width: 44,
-    height: 44,
+    width: 38,
+    height: 38,
     borderRadius: radii.circle,
     alignItems: 'center',
     justifyContent: 'center',
@@ -215,11 +215,11 @@ const styles = StyleSheet.create({
     width: '48%',
   },
   subjectCard: {
-    minHeight: 158,
+    minHeight: 138,
     gap: spacing.sm,
   },
   subjectTitle: {
-    minHeight: 56,
+    minHeight: 48,
   },
   browseCard: {
     overflow: 'hidden',
@@ -228,16 +228,16 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   browseIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: radii.lg,
+    width: 42,
+    height: 42,
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.onDarkSurface,
   },
   browseArrow: {
-    width: 36,
-    height: 36,
+    width: 32,
+    height: 32,
     borderRadius: radii.circle,
     alignItems: 'center',
     justifyContent: 'center',

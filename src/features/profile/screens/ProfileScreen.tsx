@@ -32,7 +32,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
         <BrandWatermark size={250} opacity={0.16} style={styles.heroWatermark} />
 
         <View style={styles.avatarRing}>
-          <Avatar name={name} size={78} tone="primary" />
+          <Avatar name={name} size={66} tone="primary" />
         </View>
 
         <Text variant="title" color={colors.textOnDark} align="center">
@@ -59,19 +59,19 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
           <ListRow
             title={profileCopy.menu.edit}
             subtitle={profileCopy.menu.editHint}
-            leading={<IconChip icon="person-outline" tone="primary" size={42} />}
+            leading={<IconChip icon="person-outline" tone="primary" size={38} />}
             onPress={() => root?.navigate('EditProfile')}
           />
           <ListRow
             title={profileCopy.menu.password}
             subtitle={profileCopy.menu.passwordHint}
-            leading={<IconChip icon="lock-closed-outline" tone="mint" size={42} />}
+            leading={<IconChip icon="lock-closed-outline" tone="mint" size={38} />}
             onPress={() => root?.navigate('ChangePassword')}
           />
           <ListRow
             title={profileCopy.menu.settings}
             subtitle={profileCopy.menu.settingsHint}
-            leading={<IconChip icon="settings-outline" tone="sky" size={42} />}
+            leading={<IconChip icon="settings-outline" tone="sky" size={38} />}
             onPress={() => root?.navigate('Settings')}
             last
           />
@@ -85,7 +85,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
           <ListRow
             title={profileCopy.menu.support}
             subtitle={profileCopy.menu.supportHint}
-            leading={<IconChip icon="help-circle-outline" tone="peach" size={42} />}
+            leading={<IconChip icon="help-circle-outline" tone="peach" size={38} />}
             onPress={() => root?.navigate('Support')}
             last
           />
@@ -95,7 +95,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
           <ListRow
             title={profileCopy.signOut}
             subtitle={profileCopy.signOutHint}
-            leading={<IconChip icon="log-out-outline" tone="danger" size={42} />}
+            leading={<IconChip icon="log-out-outline" tone="danger" size={38} />}
             onPress={() => {
               void signOut();
             }}

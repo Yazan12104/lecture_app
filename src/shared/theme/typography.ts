@@ -17,78 +17,78 @@ export const fontFamily = {
 export type FontWeightToken = keyof typeof fontFamily;
 
 export const fontSizes = {
-  xs: 12,
-  sm: 13,
-  md: 15,
-  lg: 17,
-  xl: 20,
-  xxl: 24,
-  display: 30,
+  xs: 11,
+  sm: 12,
+  md: 14,
+  lg: 16,
+  xl: 19,
+  xxl: 22,
+  display: 28,
 } as const;
 
 /**
- * Arabic needs a taller line box than Latin; these ratios are ~1.5–1.7.
+ * Arabic needs a taller line box than Latin; these ratios are ~1.5–1.67.
  * Every variant sets the family, so a `<Text>` never falls back to the system font.
  */
 export const textStyles = {
   display: {
     fontFamily: fontFamily.bold,
-    fontSize: 32,
-    lineHeight: 46,
+    fontSize: 28,
+    lineHeight: 42,
     color: colors.text,
   },
   title: {
     fontFamily: fontFamily.bold,
-    fontSize: 26,
-    lineHeight: 38,
-    color: colors.text,
-  },
-  headline: {
-    fontFamily: fontFamily.semibold,
     fontSize: 22,
     lineHeight: 34,
     color: colors.text,
   },
+  headline: {
+    fontFamily: fontFamily.semibold,
+    fontSize: 19,
+    lineHeight: 30,
+    color: colors.text,
+  },
   subtitle: {
     fontFamily: fontFamily.semibold,
-    fontSize: 18,
-    lineHeight: 30,
+    fontSize: 16,
+    lineHeight: 26,
     color: colors.text,
   },
   body: {
     fontFamily: fontFamily.regular,
-    fontSize: 16,
-    lineHeight: 28,
-    color: colors.text,
-  },
-  bodyStrong: {
-    fontFamily: fontFamily.semibold,
-    fontSize: 16,
-    lineHeight: 28,
-    color: colors.text,
-  },
-  label: {
-    fontFamily: fontFamily.medium,
     fontSize: 15,
     lineHeight: 24,
     color: colors.text,
   },
+  bodyStrong: {
+    fontFamily: fontFamily.semibold,
+    fontSize: 15,
+    lineHeight: 24,
+    color: colors.text,
+  },
+  label: {
+    fontFamily: fontFamily.medium,
+    fontSize: 14,
+    lineHeight: 22,
+    color: colors.text,
+  },
   button: {
     fontFamily: fontFamily.semibold,
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.textOnDark,
   },
   caption: {
     fontFamily: fontFamily.regular,
-    fontSize: 13,
-    lineHeight: 22,
+    fontSize: 12,
+    lineHeight: 20,
     color: colors.textMuted,
   },
   tab: {
     fontFamily: fontFamily.semibold,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 11,
+    lineHeight: 16,
     color: colors.textMuted,
   },
 } satisfies Record<string, TextStyle>;

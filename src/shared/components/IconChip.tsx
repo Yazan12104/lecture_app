@@ -35,7 +35,7 @@ const tones: Record<IconChipTone, { background: string; foreground: string }> = 
 export function IconChip({
   icon,
   tone = 'primary',
-  size = 48,
+  size = 40,
   style,
 }: IconChipProps) {
   const palette = tones[tone];
