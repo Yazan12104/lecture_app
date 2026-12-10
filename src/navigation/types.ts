@@ -40,6 +40,7 @@ export type ProfileStackParamList = {
 export type MainTabParamList = {
   HomeTab: NavigatorScreenParams<HomeStackParamList>;
   BrowseTab: NavigatorScreenParams<BrowseStackParamList>;
+  PackagesTab: undefined;
   OrdersTab: NavigatorScreenParams<OrdersStackParamList>;
   ProfileTab: NavigatorScreenParams<ProfileStackParamList>;
 };
@@ -64,7 +65,6 @@ export type RootStackParamList = {
   Search: undefined;
 
   UnlockSubject: { tableName: string; itemId: string; title?: string; price?: number };
-  Packages: undefined;
   PaymentInstructions: { tableName: string; itemId: string; title?: string; price?: number };
   SubmitTransaction: { tableName: string; itemId: string; title?: string; price?: number };
   OrderSubmitted: { paymentId: string };
@@ -124,3 +124,8 @@ export type ProfileStackScreenProps<T extends keyof ProfileStackParamList> =
       RootStackScreenProps<'Main'>
     >
   >;
+
+export type PackagesTabScreenProps = CompositeScreenProps<
+  BottomTabScreenProps<MainTabParamList, 'PackagesTab'>,
+  RootStackScreenProps<'Main'>
+>;

@@ -19,6 +19,7 @@ export { IconButton, type IconButtonTone } from './IconButton';
 export { IconChip, type IconChipTone } from './IconChip';
 export { ListRow } from './ListRow';
 export { LoadingState } from './LoadingState';
+export { OfflineNotice } from './OfflineNotice';
 export { PriceTag } from './PriceTag';
 export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';

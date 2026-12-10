@@ -15,6 +15,7 @@ import type { MainTabParamList } from './types';
 const TAB_ORDER: (keyof MainTabParamList)[] = [
   'HomeTab',
   'BrowseTab',
+  'PackagesTab',
   'OrdersTab',
   'ProfileTab',
 ];
@@ -27,7 +28,7 @@ type SwipeableTabProps = {
 };
 
 /**
- * Horizontal swipe between the four bottom tabs.
+ * Horizontal swipe between the five bottom tabs.
  *
  * - The gesture is mirrored for RTL: swiping toward the next page (right)
  *   advances, while the opposite direction goes back.

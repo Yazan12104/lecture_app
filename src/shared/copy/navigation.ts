@@ -31,6 +31,7 @@ export const screenTitles = {
 export const tabTitles = {
   home: 'الرئيسية',
   browse: 'التصفح',
+  packages: 'الباقات',
   orders: 'الطلبات',
   profile: 'الملف',
 } as const;

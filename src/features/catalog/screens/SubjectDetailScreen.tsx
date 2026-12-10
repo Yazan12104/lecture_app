@@ -10,6 +10,7 @@ import {
   ErrorState,
   Header,
   LoadingState,
+  OfflineNotice,
   PriceTag,
   Screen,
   Text,
@@ -181,7 +182,16 @@ export function SubjectDetailScreen({
 
   return (
     <>
-      <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+      <Screen
+        scroll
+        edges={['bottom']}
+        contentStyle={styles.screen}
+        refreshing={subjectQuery.isRefetching || contentQuery.isRefetching}
+        onRefresh={() => {
+          void subjectQuery.refetch();
+          void contentQuery.refetch();
+        }}
+      >
         <Header
           brand
           title={subject?.name ?? title ?? catalogCopy.contentList.fallbackTitle}
@@ -194,9 +204,13 @@ export function SubjectDetailScreen({
         />
 
         <View style={styles.body}>
+          {(subjectQuery.isError && subject !== undefined) ||
+          (contentQuery.isError && content !== undefined) ? (
+            <OfflineNotice />
+          ) : null}
           {subjectQuery.isPending ? (
             <LoadingState />
-          ) : subjectQuery.isError ? (
+          ) : subjectQuery.isError && subject === undefined ? (
             <ErrorState
               {...apiErrorCopy(subjectQuery.error)}
               onRetry={() => {
@@ -234,7 +248,7 @@ export function SubjectDetailScreen({
 
               {contentQuery.isPending ? (
                 <LoadingState />
-              ) : contentQuery.isError ? (
+              ) : contentQuery.isError && content === undefined ? (
                 <ErrorState
                   {...apiErrorCopy(contentQuery.error)}
                   onRetry={() => {

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import type { BrowseStackScreenProps } from '@/navigation/types';
-import { Card, Header, IconChip, Screen, Text } from '@/shared/components';
+import { Card, Header, IconChip, OfflineNotice, Screen, Text } from '@/shared/components';
 import { colors, gutter, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
@@ -15,7 +15,8 @@ export function SemestersScreen({
   route,
 }: BrowseStackScreenProps<'Semesters'>) {
   const { year, yearLabel } = route.params;
-  const { data: allSubjects } = useAllSubjects();
+  const { data: allSubjects, isError, isRefetching, refetch } =
+    useAllSubjects();
 
   const semesterCounts = new Map<number, number>();
   allSubjects?.forEach((subject) => {
@@ -27,7 +28,15 @@ export function SemestersScreen({
   });
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+    <Screen
+      scroll
+      edges={['bottom']}
+      contentStyle={styles.screen}
+      refreshing={isRefetching}
+      onRefresh={() => {
+        void refetch();
+      }}
+    >
       <Header
         brand
         title={yearLabel ?? yearTitle(year)}
@@ -36,6 +45,7 @@ export function SemestersScreen({
       />
 
       <View style={styles.body}>
+        {isError ? <OfflineNotice style={styles.notice} /> : null}
         <View style={styles.list}>
           {catalogHalves.map((semester, index) => {
             const subjectCount = semesterCounts.get(semester.half);
@@ -90,6 +100,9 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: spacing.md,
+  },
+  notice: {
+    marginBottom: spacing.md,
   },
   row: {
     flexDirection: 'row',

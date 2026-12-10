@@ -10,6 +10,7 @@ import {
   ErrorState,
   IconChip,
   LoadingState,
+  OfflineNotice,
   Screen,
   Text,
   TextField,
@@ -24,7 +25,8 @@ import { useAllSubjects } from '../hooks';
 export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
   const [query, setQuery] = useState('');
   const normalized = query.trim().toLowerCase();
-  const { data, isPending, isError, error, refetch } = useAllSubjects();
+  const { data, isPending, isError, error, isRefetching, refetch } =
+    useAllSubjects();
 
   const subjects = data ?? [];
   const items = normalized
@@ -34,8 +36,18 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
     : subjects;
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+    <Screen
+      scroll
+      edges={['bottom']}
+      contentStyle={styles.screen}
+      refreshing={isRefetching}
+      onRefresh={() => {
+        void refetch();
+      }}
+    >
       <View style={styles.body}>
+        {isError && data !== undefined ? <OfflineNotice /> : null}
+
         <TextField
           value={query}
           onChangeText={setQuery}
@@ -69,7 +81,7 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
 
         {isPending ? (
           <LoadingState />
-        ) : isError ? (
+        ) : isError && data === undefined ? (
           <ErrorState
             {...apiErrorCopy(error)}
             onRetry={() => {

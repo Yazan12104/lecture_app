@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 
 import type { BrowseStackScreenProps } from '@/navigation/types';
-import { Card, Header, Screen, Text } from '@/shared/components';
+import { Card, Header, OfflineNotice, Screen, Text } from '@/shared/components';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
@@ -11,7 +11,8 @@ import { catalogYears } from '../data/constants';
 import { useAllSubjects } from '../hooks';
 
 export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
-  const { data: allSubjects } = useAllSubjects();
+  const { data: allSubjects, isError, isRefetching, refetch } =
+    useAllSubjects();
 
   const subjectCounts = new Map<number, number>();
   allSubjects?.forEach((subject) => {
@@ -19,7 +20,15 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
   });
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+    <Screen
+      scroll
+      edges={['bottom']}
+      contentStyle={styles.screen}
+      refreshing={isRefetching}
+      onRefresh={() => {
+        void refetch();
+      }}
+    >
       <Header
         brand
         title={catalogCopy.years.title}
@@ -27,6 +36,7 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
       />
 
       <View style={styles.body}>
+        {isError ? <OfflineNotice style={styles.notice} /> : null}
         <View style={styles.grid}>
           {catalogYears.map((year) => {
             const current = year.year === 1;
@@ -89,6 +99,9 @@ const styles = StyleSheet.create({
   },
   body: {
     padding: gutter,
+  },
+  notice: {
+    marginBottom: spacing.md,
   },
   grid: {
     flexDirection: 'row',

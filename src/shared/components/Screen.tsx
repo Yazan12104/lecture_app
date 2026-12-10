@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  RefreshControl,
   ScrollView,
   View,
   type StyleProp,
@@ -17,6 +18,8 @@ type ScreenProps = {
   padded?: boolean;
   edges?: Edge[];
   scroll?: boolean;
+  refreshing?: boolean;
+  onRefresh?: () => void;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
 };
@@ -27,6 +30,8 @@ export function Screen({
   padded = false,
   edges = [],
   scroll = false,
+  refreshing = false,
+  onRefresh,
   style,
   contentStyle,
 }: ScreenProps) {
@@ -51,6 +56,16 @@ export function Screen({
         contentContainerStyle={[styles.scrollContent, contentStyle]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
+          ) : undefined
+        }
       >
         {children}
       </ScrollView>

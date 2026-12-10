@@ -39,6 +39,7 @@ export const commonCopy = {
     unavailableBody: 'نعمل على تجهيز هذه الخدمة. حاول مرة أخرى لاحقاً.',
     rateLimitedTitle: 'طلبات كثيرة خلال وقت قصير',
     rateLimitedBody: 'انتظر قليلاً ثم حاول مرة أخرى.',
+    offlineCached: 'أنت غير متصل — يتم عرض المحتوى المحفوظ.',
   },
   time: {
     justNow: 'الآن',

@@ -20,6 +20,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
           BrowseTab: {
             screens: { Years: 'browse' },
           },
+          PackagesTab: 'packages',
           OrdersTab: {
             screens: { Orders: 'orders' },
           },

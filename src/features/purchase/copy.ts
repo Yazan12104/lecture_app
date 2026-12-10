@@ -21,4 +21,8 @@ export const purchaseCopy = {
     resultCount: (count: number) =>
       count === 1 ? 'طلب واحد' : count === 2 ? 'طلبان' : `${count} طلبات`,
   },
+  packages: {
+    title: 'الباقات',
+    subtitle: 'اختر باقة لفتح مجموعة من المحتويات دفعة واحدة',
+  },
 } as const;

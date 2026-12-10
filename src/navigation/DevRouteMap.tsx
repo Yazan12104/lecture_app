@@ -56,6 +56,11 @@ const tabRoutes: RouteItem[] = [
       }),
   },
   {
+    label: 'Packages',
+    detail: 'Main › PackagesTab',
+    run: (nav) => nav.navigate('Main', { screen: 'PackagesTab' }),
+  },
+  {
     label: 'Orders',
     detail: 'Main › OrdersTab › Orders',
     run: (nav) =>

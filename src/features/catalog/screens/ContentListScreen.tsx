@@ -12,6 +12,7 @@ import {
   ErrorState,
   Header,
   LoadingState,
+  OfflineNotice,
   PriceTag,
   Screen,
   Text,
@@ -77,7 +78,15 @@ export function ContentListScreen({
 
   return (
     <>
-      <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+      <Screen
+        scroll
+        edges={['bottom']}
+        contentStyle={styles.screen}
+        refreshing={contentQuery.isRefetching}
+        onRefresh={() => {
+          void contentQuery.refetch();
+        }}
+      >
         <Header
           brand
           title={route.params.title ?? catalogCopy.contentList.fallbackTitle}
@@ -88,9 +97,12 @@ export function ContentListScreen({
         />
 
         <View style={styles.body}>
+          {contentQuery.isError && contentQuery.data !== undefined ? (
+            <OfflineNotice />
+          ) : null}
           {contentQuery.isPending ? (
             <LoadingState />
-          ) : contentQuery.isError ? (
+          ) : contentQuery.isError && contentQuery.data === undefined ? (
             <ErrorState
               {...apiErrorCopy(contentQuery.error)}
               onRetry={() => {

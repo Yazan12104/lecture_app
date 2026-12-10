@@ -1,10 +1,11 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useFonts } from 'expo-font';
 import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { configureApiAuth, queryClient } from '@/shared/api';
+import { persistOptions } from '@/shared/api/persister';
 import {
   clearSession,
   getToken,
@@ -43,7 +44,12 @@ export function Providers({ children }: ProvidersProps) {
 
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={persistOptions}
+      >
+        {children}
+      </PersistQueryClientProvider>
     </SafeAreaProvider>
   );
 }

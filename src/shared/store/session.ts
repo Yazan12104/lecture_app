@@ -2,6 +2,8 @@ import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
+import { clearPersistedCache } from '@/shared/api/persister';
+import { queryClient } from '@/shared/api/queryClient';
 import type { AuthSession } from '@/shared/types';
 
 const STORAGE_KEY = 'student_session';
@@ -117,7 +119,9 @@ export async function setSession(next: AuthSession) {
 export async function clearSession() {
   session = null;
   emit();
-  await deleteStoredSession();
+  // Drop both copies so a different account never sees another user's cache.
+  queryClient.clear();
+  await Promise.all([deleteStoredSession(), clearPersistedCache()]);
 }
 
 export function useSession() {

@@ -10,6 +10,7 @@ import {
   Header,
   IconChip,
   LoadingState,
+  OfflineNotice,
   Screen,
   Text,
   TextField,
@@ -32,6 +33,7 @@ export function SubjectsListScreen({
     isPending,
     isError,
     error,
+    isRefetching,
     refetch,
   } = useSubjects({ year, half });
 
@@ -41,7 +43,15 @@ export function SubjectsListScreen({
   );
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
+    <Screen
+      scroll
+      edges={['bottom']}
+      contentStyle={styles.screen}
+      refreshing={isRefetching}
+      onRefresh={() => {
+        void refetch();
+      }}
+    >
       <Header
         brand
         title={semesterLabel ?? halfTitle(half)}
@@ -57,9 +67,10 @@ export function SubjectsListScreen({
       </Header>
 
       <View style={styles.body}>
+        {isError && subjects !== undefined ? <OfflineNotice /> : null}
         {isPending ? (
           <LoadingState />
-        ) : isError ? (
+        ) : isError && subjects === undefined ? (
           <ErrorState
             {...apiErrorCopy(error)}
             onRetry={() => {

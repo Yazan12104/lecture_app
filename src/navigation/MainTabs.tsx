@@ -5,6 +5,8 @@ import { tabTitles } from '@/shared/copy';
 import { colors, fontFamily } from '@/shared/theme';
 import { isRTL } from '@/shared/utils';
 
+import { PackagesScreen } from '@/features/purchase';
+
 import { HomeStack } from './stacks/HomeStack';
 import { BrowseStack } from './stacks/BrowseStack';
 import { OrdersStack } from './stacks/OrdersStack';
@@ -74,6 +76,20 @@ export function MainTabs() {
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               name={focused ? 'search' : 'search-outline'}
+              size={size}
+              color={color}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="PackagesTab"
+        component={PackagesScreen}
+        options={{
+          title: tabTitles.packages,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons
+              name={focused ? 'pricetags' : 'pricetags-outline'}
               size={size}
               color={color}
             />
