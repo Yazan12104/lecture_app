@@ -14,6 +14,7 @@ import {
   SkeletonCardList,
   Text,
 } from '@/shared/components';
+import { NotificationBell } from '@/shared/notifications';
 import { colors, gutter, spacing } from '@/shared/theme';
 import { apiErrorCopy } from '@/shared/utils';
 
@@ -36,6 +37,11 @@ export function PackagesScreen({ navigation }: PackagesTabScreenProps) {
         brand
         title={purchaseCopy.packages.title}
         subtitle={purchaseCopy.packages.subtitle}
+        right={
+          <NotificationBell
+            onPress={() => navigation.navigate('Notifications')}
+          />
+        }
       />
 
       <View style={styles.body}>

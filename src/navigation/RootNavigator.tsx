@@ -9,6 +9,7 @@ import {
 } from '@/features/catalog';
 import { MySubjectsScreen } from '@/features/library';
 import { DesignSystemScreen } from '@/features/dev';
+import { NotificationsScreen } from '@/features/notifications';
 import {
   ChangePasswordScreen,
   EditProfileScreen,
@@ -97,6 +98,11 @@ export function RootNavigator() {
             name="Search"
             component={SearchScreen}
             options={{ presentation: 'modal', title: screenTitles.main.search }}
+          />
+          <Stack.Screen
+            name="Notifications"
+            component={NotificationsScreen}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="PackageDetail"

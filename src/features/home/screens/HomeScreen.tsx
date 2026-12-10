@@ -13,6 +13,7 @@ import {
   SectionHeader,
   Text,
 } from '@/shared/components';
+import { NotificationBell } from '@/shared/notifications';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
@@ -28,7 +29,14 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
         brand
         title={homeCopy.greeting}
         subtitle={homeCopy.subtitle}
-        right={<Avatar name={homeCopy.name} size={38} />}
+        right={
+          <View style={styles.headerActions}>
+            <NotificationBell
+              onPress={() => navigation.navigate('Notifications')}
+            />
+            <Avatar name={homeCopy.name} size={38} />
+          </View>
+        }
       >
         <SearchBar
           placeholder={homeCopy.searchPlaceholder}
@@ -172,6 +180,11 @@ const styles = StyleSheet.create({
     direction: 'ltr',
     padding: gutter,
     gap: spacing.md,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   orderRow: {
     flexDirection: 'row',

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { BrowseStackScreenProps } from '@/navigation/types';
 import { Card, Header, OfflineNotice, Screen, Text } from '@/shared/components';
+import { NotificationBell } from '@/shared/notifications';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
@@ -33,6 +34,11 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
         brand
         title={catalogCopy.years.title}
         subtitle={catalogCopy.years.subtitle}
+        right={
+          <NotificationBell
+            onPress={() => navigation.navigate('Notifications')}
+          />
+        }
       />
 
       <View style={styles.body}>

@@ -63,6 +63,7 @@ export type RootStackParamList = {
     title?: string;
   };
   Search: undefined;
+  Notifications: undefined;
 
   PackageDetail: { packageId: string; title?: string };
   UnlockSubject: { tableName: string; itemId: string; title?: string; price?: number };

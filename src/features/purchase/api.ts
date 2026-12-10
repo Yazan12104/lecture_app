@@ -20,12 +20,24 @@ export type PaymentConfig = {
   currency: string;
 };
 
+export type PackageContentTable =
+  | 'summuries'
+  | 'emergency_plan'
+  | 'past_exams'
+  | 'questions_banks';
+
 export type PackageItem = {
   id: string;
-  table_name: string;
+  package_id?: string;
+  table_name: PackageContentTable | (string & {});
   item_id: string;
   title: string;
+  description: string | null;
+  subject_id: string | null;
   subject_name: string | null;
+  is_locked: boolean;
+  original_price: number | null;
+  sort_order: number;
 };
 
 export type PurchasePackage = {
@@ -33,6 +45,7 @@ export type PurchasePackage = {
   title: string;
   description: string | null;
   price: number;
+  is_active?: boolean;
   items_count?: number;
   items?: PackageItem[];
 };

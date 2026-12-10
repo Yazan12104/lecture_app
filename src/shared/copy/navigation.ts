@@ -11,6 +11,7 @@ export const screenTitles = {
     content: 'المحتوى',
     reader: 'القارئ',
     search: 'البحث',
+    notifications: 'الإشعارات',
     unlockSubject: 'فتح المادة',
     payment: 'الدفع',
     submitTransaction: 'إرسال إيصال التحويل',

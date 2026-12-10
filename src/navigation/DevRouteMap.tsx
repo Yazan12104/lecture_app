@@ -124,6 +124,11 @@ const rootRoutes: RouteItem[] = [
     run: (nav) => nav.navigate('Search'),
   },
   {
+    label: 'Notifications',
+    detail: 'global feed',
+    run: (nav) => nav.navigate('Notifications'),
+  },
+  {
     label: 'UnlockSubject',
     detail: 'individual content',
     run: (nav) => nav.navigate('UnlockSubject', { tableName: 'past_exams', itemId: 'item-1' }),

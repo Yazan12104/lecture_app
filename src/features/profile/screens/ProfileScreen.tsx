@@ -12,6 +12,7 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
+import { NotificationBell } from '@/shared/notifications';
 import { useSession } from '@/shared/store/session';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 
@@ -30,6 +31,12 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
       <View style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
         <BrandWatermark size={250} opacity={0.16} style={styles.heroWatermark} />
+
+        <NotificationBell
+          tone="onDark"
+          onPress={() => navigation.navigate('Notifications')}
+          style={[styles.heroBell, { top: insets.top + spacing.md }]}
+        />
 
         <View style={styles.avatarRing}>
           <Avatar name={name} size={66} tone="primary" />
@@ -127,6 +134,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     end: -56,
     top: -20,
+  },
+  heroBell: {
+    position: 'absolute',
+    right: gutter,
   },
   avatarRing: {
     width: 96,
