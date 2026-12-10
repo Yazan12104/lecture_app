@@ -30,6 +30,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
         },
       },
       SubjectDetail: 'subject/:subjectId',
+      PackageDetail: 'package/:packageId',
       OrderDetail: 'order/:orderId',
     },
   },

@@ -212,7 +212,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   subjectCell: {
-    width: '48%',
+    flexBasis: '47%',
+    flexGrow: 1,
   },
   subjectCard: {
     minHeight: 138,

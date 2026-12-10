@@ -9,9 +9,9 @@ import {
   ErrorState,
   Header,
   IconChip,
-  LoadingState,
   OfflineNotice,
   Screen,
+  SkeletonCardList,
   Text,
   TextField,
 } from '@/shared/components';
@@ -69,7 +69,7 @@ export function SubjectsListScreen({
       <View style={styles.body}>
         {isError && subjects !== undefined ? <OfflineNotice /> : null}
         {isPending ? (
-          <LoadingState />
+          <SkeletonCardList />
         ) : isError && subjects === undefined ? (
           <ErrorState
             {...apiErrorCopy(error)}

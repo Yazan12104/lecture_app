@@ -18,6 +18,7 @@ import {
 import {
   OrderDetailScreen,
   OrderSubmittedScreen,
+  PackageDetailScreen,
   PaymentInstructionsScreen,
   SubmitTransactionScreen,
   UnlockSubjectScreen,
@@ -96,6 +97,11 @@ export function RootNavigator() {
             name="Search"
             component={SearchScreen}
             options={{ presentation: 'modal', title: screenTitles.main.search }}
+          />
+          <Stack.Screen
+            name="PackageDetail"
+            component={PackageDetailScreen}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="UnlockSubject"

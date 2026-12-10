@@ -42,7 +42,7 @@ export function Header({
       ]}
     >
       {brand && isNavy ? (
-        <BrandWatermark size={220} opacity={0.1} style={styles.watermark} />
+        <BrandWatermark size={180} opacity={0.1} style={styles.watermark} />
       ) : null}
       <View style={styles.row}>
         {onBack ? (
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     start: 0,
     end: 0,
-    bottom: -56,
+    bottom: -44,
     alignItems: "center",
   },
   row: {

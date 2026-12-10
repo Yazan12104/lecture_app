@@ -25,7 +25,7 @@ export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
 export { SearchBar } from './SearchBar';
 export { SectionHeader } from './SectionHeader';
-export { Skeleton } from './Skeleton';
+export { Skeleton, SkeletonCardList } from './Skeleton';
 export { StickyFooter } from './StickyFooter';
 export { Text, type TextProps, type TextVariant } from './Text';
 export { TextField } from './TextField';

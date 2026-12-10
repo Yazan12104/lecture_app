@@ -2,17 +2,19 @@ import { StyleSheet, View } from 'react-native';
 
 import type { PackagesTabScreenProps } from '@/navigation/types';
 import {
+  Badge,
   Button,
   Card,
   ErrorState,
   Header,
-  LoadingState,
+  IconChip,
   OfflineNotice,
   PriceTag,
   Screen,
+  SkeletonCardList,
   Text,
 } from '@/shared/components';
-import { gutter, spacing } from '@/shared/theme';
+import { colors, gutter, spacing } from '@/shared/theme';
 import { apiErrorCopy } from '@/shared/utils';
 
 import { purchaseCopy } from '../copy';
@@ -39,7 +41,7 @@ export function PackagesScreen({ navigation }: PackagesTabScreenProps) {
       <View style={styles.body}>
         {query.isError && query.data !== undefined ? <OfflineNotice /> : null}
         {query.isPending ? (
-          <LoadingState />
+          <SkeletonCardList count={3} variant="package" />
         ) : query.isError && query.data === undefined ? (
           <ErrorState
             {...apiErrorCopy(query.error)}
@@ -47,13 +49,35 @@ export function PackagesScreen({ navigation }: PackagesTabScreenProps) {
           />
         ) : (
           query.data?.map((pkg) => (
-            <Card key={pkg.id} style={{ gap: spacing.sm }}>
-              <Text variant="subtitle">{pkg.title}</Text>
+            <Card
+              key={pkg.id}
+              contentStyle={styles.card}
+              onPress={() =>
+                navigation.navigate('PackageDetail', {
+                  packageId: pkg.id,
+                  title: pkg.title,
+                })
+              }
+            >
+              <View style={styles.cardHeader}>
+                <IconChip icon="pricetags-outline" tone="primary" size={40} />
+                <View style={styles.cardTitles}>
+                  <Text variant="subtitle" numberOfLines={2}>
+                    {pkg.title}
+                  </Text>
+                  <Badge
+                    label={`${pkg.items_count ?? 0} محتوى`}
+                    tone="primary"
+                    icon="layers-outline"
+                  />
+                </View>
+                <PriceTag amount={pkg.price} currency={currency} size="md" />
+              </View>
               {pkg.description ? (
-                <Text variant="body">{pkg.description}</Text>
+                <Text variant="body" color={colors.textMuted}>
+                  {pkg.description}
+                </Text>
               ) : null}
-              <Text variant="caption">{pkg.items_count ?? 0} محتوى</Text>
-              <PriceTag amount={pkg.price} currency={currency} />
               <Button
                 label="شراء الباقة"
                 onPress={() =>
@@ -81,5 +105,17 @@ const styles = StyleSheet.create({
   body: {
     padding: gutter,
     gap: spacing.md,
+  },
+  card: {
+    gap: spacing.sm + 2,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
+  },
+  cardTitles: {
+    flex: 1,
+    gap: spacing.xs,
   },
 });

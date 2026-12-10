@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tabTitles } from '@/shared/copy';
 import { colors, fontFamily } from '@/shared/theme';
@@ -17,6 +18,8 @@ import type { MainTabParamList } from './types';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabs() {
+  const insets = useSafeAreaInsets();
+
   return (
     <Tab.Navigator
       screenLayout={({ children }) => <SwipeableTab>{children}</SwipeableTab>}
@@ -46,6 +49,9 @@ export function MainTabs() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
+          height: 60 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom + 4, 10),
         },
         tabBarLabelStyle: {
           fontFamily: fontFamily.semibold,

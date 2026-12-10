@@ -9,9 +9,9 @@ import {
   EmptyState,
   ErrorState,
   IconChip,
-  LoadingState,
   OfflineNotice,
   Screen,
+  SkeletonCardList,
   Text,
   TextField,
 } from '@/shared/components';
@@ -80,7 +80,7 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
         ) : null}
 
         {isPending ? (
-          <LoadingState />
+          <SkeletonCardList />
         ) : isError && data === undefined ? (
           <ErrorState
             {...apiErrorCopy(error)}

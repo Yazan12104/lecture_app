@@ -9,10 +9,10 @@ import {
   Card,
   ErrorState,
   Header,
-  LoadingState,
   OfflineNotice,
   PriceTag,
   Screen,
+  SkeletonCardList,
   Text,
 } from '@/shared/components';
 import { useQuizProgressSummary } from '@/shared/store/quizStorage';
@@ -209,7 +209,7 @@ export function SubjectDetailScreen({
             <OfflineNotice />
           ) : null}
           {subjectQuery.isPending ? (
-            <LoadingState />
+            <SkeletonCardList />
           ) : subjectQuery.isError && subject === undefined ? (
             <ErrorState
               {...apiErrorCopy(subjectQuery.error)}
@@ -247,7 +247,7 @@ export function SubjectDetailScreen({
               </Card>
 
               {contentQuery.isPending ? (
-                <LoadingState />
+                <SkeletonCardList />
               ) : contentQuery.isError && content === undefined ? (
                 <ErrorState
                   {...apiErrorCopy(contentQuery.error)}
