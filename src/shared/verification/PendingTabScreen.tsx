@@ -14,7 +14,7 @@ import {
 } from '@/shared/components';
 import { tabTitles } from '@/shared/copy';
 import { useSession } from '@/shared/store/session';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
 
 import { useVerificationCheck } from './checkVerification';
 import { verificationCopy, type PendingVariant } from './copy';
@@ -60,7 +60,12 @@ export function PendingTabScreen({ variant }: PendingTabScreenProps) {
           : undefined
       }
     >
-      <Header brand title={title} subtitle={subtitle} />
+      <Header
+        banner={banners[variant]}
+        stretch={isHome ? 1.04 : 1}
+        title={title}
+        subtitle={subtitle}
+      />
 
       <View style={styles.body}>
         {status === 'activating' ? (

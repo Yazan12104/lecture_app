@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { AuthStackScreenProps } from '@/navigation/types';
+import { ApiError } from '@/shared/api';
 import { Button, Text, TextField } from '@/shared/components';
 import { setSession } from '@/shared/store/session';
 import { colors, spacing } from '@/shared/theme';
@@ -38,6 +39,11 @@ export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
       queryClient.clear();
       await setSession(session);
     } catch (err) {
+      // Rejected accounts get an explanation screen, not an error line.
+      if (err instanceof ApiError && err.code === 'REJECTED') {
+        navigation.navigate('AccountRejected');
+        return;
+      }
       setError(authErrorMessage(err));
     } finally {
       setSubmitting(false);

@@ -13,7 +13,7 @@ import {
   Text,
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
-import { gutter, spacing } from '@/shared/theme';
+import { banners, gutter, spacing } from '@/shared/theme';
 import { apiErrorCopy } from '@/shared/utils';
 
 import { purchaseCopy } from '../copy';
@@ -32,7 +32,7 @@ export function OrdersScreen({ navigation }: OrdersStackScreenProps<'Orders'>) {
       onRefresh={() => void query.refetch()}
     >
       <Header
-        brand
+        banner={banners.orders}
         title={purchaseCopy.orders.title}
         subtitle={purchaseCopy.orders.subtitle}
         right={

@@ -92,7 +92,11 @@ export function useVerificationCheck() {
       await settle(await fetchStatusOnce());
     } catch (err) {
       update('idle');
-      setError(errorMessage(err));
+      // A rejection is handled globally (the app moves to the rejection
+      // screen), so it must not flash a generic error first.
+      if (!(err instanceof ApiError && err.code === 'REJECTED')) {
+        setError(errorMessage(err));
+      }
     }
   }, [settle, update]);
 

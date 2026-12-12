@@ -5,14 +5,17 @@ import { useEffect, type ReactNode } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { preloadWelcomeAssets } from '@/features/auth';
 import { configureApiAuth, queryClient } from '@/shared/api';
 import { persistOptions } from '@/shared/api/persister';
+import { handleAccountRejected } from '@/shared/store/rejection';
 import {
   clearSession,
   getToken,
   hydrateSession,
 } from '@/shared/store/session';
-import { colors } from '@/shared/theme';
+import { banners, colors } from '@/shared/theme';
+import { preloadImages } from '@/shared/utils';
 
 import { appFonts } from './fonts';
 
@@ -29,9 +32,16 @@ export function Providers({ children }: ProvidersProps) {
       unauthorized: () => {
         void clearSession();
       },
+      rejected: () => {
+        void handleAccountRejected();
+      },
     });
 
     void hydrateSession();
+
+    // Head start on the images the first screens need (see preloadImages).
+    preloadImages(Object.values(banners).map((banner) => banner.source));
+    preloadWelcomeAssets();
 
     // React Native has no window focus event; map AppState to React Query's
     // focus manager so `refetchOnWindowFocus` works when the app resumes.

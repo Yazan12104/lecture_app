@@ -15,7 +15,7 @@ import {
   Text,
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { banners, colors, gutter, spacing } from '@/shared/theme';
 import { apiErrorCopy } from '@/shared/utils';
 
 import { purchaseCopy } from '../copy';
@@ -34,7 +34,7 @@ export function PackagesScreen({ navigation }: PackagesTabScreenProps) {
       onRefresh={() => void query.refetch()}
     >
       <Header
-        brand
+        banner={banners.packages}
         title={purchaseCopy.packages.title}
         subtitle={purchaseCopy.packages.subtitle}
         right={

@@ -16,6 +16,7 @@ export type RequestOptions = {
 
 let getToken: (() => string | null) | null = null;
 let onUnauthorized: (() => void) | null = null;
+let onRejected: (() => void) | null = null;
 
 /**
  * Wired in Phase C when the session store owns real tokens.
@@ -24,9 +25,12 @@ let onUnauthorized: (() => void) | null = null;
 export function configureApiAuth(handlers: {
   token?: () => string | null;
   unauthorized?: () => void;
+  /** The server answered ACCOUNT_REJECTED (login or any authenticated call). */
+  rejected?: () => void;
 }) {
   getToken = handlers.token ?? null;
   onUnauthorized = handlers.unauthorized ?? null;
+  onRejected = handlers.rejected ?? null;
 }
 
 function buildQuery(query?: Record<string, QueryValue>): string {
@@ -81,6 +85,7 @@ const serverCodes: Record<string, ApiErrorCode> = {
   LOCKED: 'LOCKED',
   FORBIDDEN: 'FORBIDDEN',
   ACCOUNT_NOT_VERIFIED: 'NOT_VERIFIED',
+  ACCOUNT_REJECTED: 'REJECTED',
   UNAUTHORIZED: 'UNAUTHORIZED',
   DUPLICATE_TX: 'DUPLICATE_TX',
   URL_EXPIRED: 'URL_EXPIRED',
@@ -156,13 +161,17 @@ async function request<T>(
 
     if (!response.ok) {
       const envelope = readEnvelope(payload);
+      const code: ApiErrorCode =
+        response.status === 429
+          ? 'RATE_LIMITED'
+          : response.status === 403 && !envelope.code
+            ? 'FORBIDDEN'
+            : mapServerCode(envelope.code);
+
+      if (code === 'REJECTED') onRejected?.();
+
       throw new ApiError(envelope.message ?? `HTTP ${response.status}`, {
-        code:
-          response.status === 429
-            ? 'RATE_LIMITED'
-            : response.status === 403 && !envelope.code
-              ? 'FORBIDDEN'
-              : mapServerCode(envelope.code),
+        code,
         status: response.status,
         details: payload,
       });

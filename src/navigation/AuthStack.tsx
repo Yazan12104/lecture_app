@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
+  AccountRejectedScreen,
   ForgotPasswordScreen,
   LoginScreen,
   RegisterScreen,
@@ -8,6 +9,7 @@ import {
   WelcomeScreen,
 } from '@/features/auth';
 import { screenTitles } from '@/shared/copy';
+import { useIsRejected } from '@/shared/store/rejection';
 import { colors } from '@/shared/theme';
 
 import type { AuthStackParamList } from './types';
@@ -15,8 +17,14 @@ import type { AuthStackParamList } from './types';
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export function AuthStack() {
+  // A rejected student is dropped here by the API client, and the stack must
+  // open on the explanation instead of the welcome page. (The login screen
+  // navigates there itself when it is already on screen.)
+  const rejected = useIsRejected();
+
   return (
     <Stack.Navigator
+      initialRouteName={rejected ? 'AccountRejected' : 'Welcome'}
       screenOptions={{
         headerStyle: { backgroundColor: colors.navy },
         headerTintColor: colors.textOnDark,
@@ -38,6 +46,11 @@ export function AuthStack() {
         name="Register"
         component={RegisterScreen}
         options={{ title: screenTitles.auth.register }}
+      />
+      <Stack.Screen
+        name="AccountRejected"
+        component={AccountRejectedScreen}
+        options={{ headerShown: false, gestureEnabled: false }}
       />
       <Stack.Screen
         name="ForgotPassword"

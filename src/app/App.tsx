@@ -3,7 +3,7 @@ import {
   NavigationContainer,
   type Theme,
 } from '@react-navigation/native';
-import { StatusBar, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { linking, navigationRef, RootNavigator } from '@/navigation';
@@ -30,8 +30,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <Providers>
-        {/* RN 0.88 is edge-to-edge, so the bar is transparent; the screen background shows through. */}
-        <StatusBar barStyle="dark-content" />
+        {/* The status bar style follows the session: see `RootNavigator`. */}
         <NavigationContainer
           ref={navigationRef}
           linking={linking}

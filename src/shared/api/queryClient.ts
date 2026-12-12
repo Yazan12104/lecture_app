@@ -5,6 +5,17 @@ import { ApiError } from './errors';
 /** How long catalog data stays usable on disk and in memory. */
 export const CACHE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
+/**
+ * How long a response counts as fresh. Inside this window, opening or
+ * swiping to a screen reads the (persisted) cache and sends no request; the
+ * student refreshes with pull-to-refresh, which always refetches. Kept long on
+ * purpose: the backend rate limit is per IP and campuses share one address.
+ */
+export const DEFAULT_STALE_MS = 1000 * 60 * 10; // 10 minutes
+
+/** For content an admin changes rarely (subjects, packages, payment details). */
+export const STATIC_STALE_MS = 1000 * 60 * 30; // 30 minutes
+
 function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError) {
     // Retrying a rate-limited request immediately only burns more of the
@@ -27,7 +38,7 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: shouldRetry,
-      staleTime: 30_000,
+      staleTime: DEFAULT_STALE_MS,
       // Keep inactive queries around so they can be shown while offline.
       gcTime: CACHE_MAX_AGE_MS,
       refetchOnWindowFocus: false,

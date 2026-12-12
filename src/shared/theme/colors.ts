@@ -59,6 +59,15 @@ export const colors = {
   accentLavender: '#8B90E8',
   accentLavenderSoft: '#EEF0FB',
 
+  // Glow: vibrant light tones for halos and orbs. They stay in the palette's
+  // blue-violet family (periwinkle is the brand lavender turned up), each one
+  // a distinct step away from the next so neighbouring figures read as different.
+  glowPeriwinkle: '#7F86FF',
+  glowAzure: '#3FA9FF',
+  glowViolet: '#B26BFF',
+  glowCyan: '#35D0EE',
+  glowOrchid: '#E27BFF',
+
   // Utility
   overlay: 'rgba(16, 26, 48, 0.45)',
   skeleton: '#E7EAF4',
@@ -66,6 +75,7 @@ export const colors = {
   disabledText: '#A6ADBE',
   focus: '#8B90E8',
   white: '#FFFFFF',
+  black: '#000000',
   transparent: 'transparent',
 } as const;
 

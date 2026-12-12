@@ -15,12 +15,16 @@ import {
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
 import { useIsVerified } from '@/shared/store/session';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 import { PendingTabScreen } from '@/shared/verification';
 
 import { homeCopy } from '../copy';
 import { continueReading, homeSubjects, pendingOrder } from '../data/mock';
+
+// Home's header is a little taller than the other tabs' so the first banner
+// has room to breathe above the search bar.
+const HOME_HEADER_STRETCH = 1.04;
 
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   const verified = useIsVerified();
@@ -35,7 +39,8 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
       <Header
-        brand
+        banner={banners.home}
+        stretch={HOME_HEADER_STRETCH}
         title={homeCopy.greeting}
         subtitle={homeCopy.subtitle}
         right={

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { STATIC_STALE_MS } from '@/shared/api';
 import type { ContentSection } from '@/shared/types';
 
 import {
@@ -26,6 +27,7 @@ export function useAllSubjects() {
   return useQuery({
     queryKey: catalogKeys.allSubjects,
     queryFn: () => listSubjects({ limit: 100 }),
+    staleTime: STATIC_STALE_MS,
   });
 }
 
@@ -33,6 +35,7 @@ export function useSubjects(filters: SubjectFilters) {
   return useQuery({
     queryKey: catalogKeys.subjects(filters.year ?? 0, filters.half ?? 0),
     queryFn: () => listSubjects(filters),
+    staleTime: STATIC_STALE_MS,
     enabled: filters.year !== undefined && filters.half !== undefined,
   });
 }
@@ -41,6 +44,7 @@ export function useSubject(subjectId: string) {
   return useQuery({
     queryKey: catalogKeys.subject(subjectId),
     queryFn: () => getSubject(subjectId),
+    staleTime: STATIC_STALE_MS,
     enabled: Boolean(subjectId),
   });
 }
@@ -50,6 +54,7 @@ export function useSubjectContent(subjectId: string) {
   return useQuery({
     queryKey: catalogKeys.subjectContent(subjectId),
     queryFn: () => getSubjectContent(subjectId),
+    staleTime: STATIC_STALE_MS,
     enabled: Boolean(subjectId),
   });
 }
@@ -61,6 +66,7 @@ export function useSectionContent(
   return useQuery({
     queryKey: catalogKeys.sectionContent(subjectId, section),
     queryFn: () => listSectionContent(subjectId, section),
+    staleTime: STATIC_STALE_MS,
     enabled: Boolean(subjectId),
   });
 }

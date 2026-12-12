@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BannerPreloader } from '@/shared/components';
 import { tabTitles } from '@/shared/copy';
 import { useIsVerified } from '@/shared/store/session';
 import { colors, fontFamily } from '@/shared/theme';
-import { isRTL } from '@/shared/utils';
 import { PendingTabScreen } from '@/shared/verification';
 
 import { PackagesScreen } from '@/features/purchase';
@@ -14,10 +14,11 @@ import { HomeStack } from './stacks/HomeStack';
 import { BrowseStack } from './stacks/BrowseStack';
 import { OrdersStack } from './stacks/OrdersStack';
 import { ProfileStack } from './stacks/ProfileStack';
-import { SwipeableTab } from './SwipeableTab';
+import { createPagerTabNavigator } from './PagerTabNavigator';
+import { TabPagerContext, useTabPager } from './tabPager';
 import type { MainTabParamList } from './types';
 
-const Tab = createBottomTabNavigator<MainTabParamList>();
+const Tab = createPagerTabNavigator<MainTabParamList>();
 
 // Stand-ins for the tabs that read the content API. Pending students see these
 // (explanation + refresh) so no request is made until an admin approves them.
@@ -37,31 +38,15 @@ function PendingOrdersTab() {
 export function MainTabs() {
   const insets = useSafeAreaInsets();
   const verified = useIsVerified();
+  const { width } = useWindowDimensions();
+  const pager = useTabPager(width);
 
   return (
+    <TabPagerContext.Provider value={pager}>
     <Tab.Navigator
-      screenLayout={({ children }) => <SwipeableTab>{children}</SwipeableTab>}
+      // The pager view moves the tabs and handles the swipe: see PagerTabNavigator.
       screenOptions={{
         headerShown: false,
-        animation: 'shift',
-        sceneStyleInterpolator: ({ current }) => ({
-          sceneStyle: {
-            opacity: current.progress.interpolate({
-              inputRange: [-1, 0, 1],
-              outputRange: [0, 1, 0],
-            }),
-            transform: [
-              {
-                translateX: current.progress.interpolate({
-                  inputRange: [-1, 0, 1],
-                  outputRange: isRTL
-                    ? [50, 0, -50]
-                    : [-50, 0, 50],
-                }),
-              },
-            ],
-          },
-        }),
         tabBarActiveTintColor: colors.primaryStrong,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
@@ -149,5 +134,7 @@ export function MainTabs() {
         }}
       />
     </Tab.Navigator>
+    <BannerPreloader />
+    </TabPagerContext.Provider>
   );
 }

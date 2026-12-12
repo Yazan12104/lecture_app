@@ -5,7 +5,7 @@ import type { ProfileStackScreenProps } from '@/navigation/types';
 import { signOut } from '@/shared/api';
 import {
   Avatar,
-  BrandWatermark,
+  BannerBackdrop,
   Card,
   IconChip,
   ListRow,
@@ -14,7 +14,7 @@ import {
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
 import { useSession } from '@/shared/store/session';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
 
 import { profileCopy } from '../copy';
 
@@ -30,7 +30,8 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
       <View style={[styles.hero, { paddingTop: insets.top + spacing.xl }]}>
-        <BrandWatermark size={250} opacity={0.16} style={styles.heroWatermark} />
+        {/* Heavier veil than the headers: the avatar and name sit over the art. */}
+        <BannerBackdrop banner={banners.profile} scrim={0.45} />
 
         <NotificationBell
           tone="onDark"
@@ -129,11 +130,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.navy,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
-  },
-  heroWatermark: {
-    position: 'absolute',
-    end: -56,
-    top: -20,
   },
   heroBell: {
     position: 'absolute',

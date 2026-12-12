@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { BrowseStackScreenProps } from '@/navigation/types';
 import { Card, Header, OfflineNotice, Screen, Text } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
@@ -31,7 +31,7 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
       }}
     >
       <Header
-        brand
+        banner={banners.browse}
         title={catalogCopy.years.title}
         subtitle={catalogCopy.years.subtitle}
         right={
