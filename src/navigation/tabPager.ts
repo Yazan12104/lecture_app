@@ -39,7 +39,10 @@ export type TabPager = {
    */
   position: Animated.AnimatedInterpolation<number>;
   width: number;
-  /** Pass to `PanGestureHandler`: tracks the finger without touching the JS thread. */
+  /**
+   * Pass as the pan gesture's `onUpdate` (with `useAnimated: true`): tracks the
+   * finger without touching the JS thread.
+   */
   onGestureEvent: (...args: unknown[]) => void;
   /** The pan became active. */
   begin: () => void;
@@ -92,8 +95,9 @@ export function useTabPager(width: number): TabPager {
       outputRange: [-4 * EDGE_RESISTANCE, 0, last, last + 4 * EDGE_RESISTANCE],
     });
 
+    // The gesture library's event layout: `nativeEvent.handlerData.<field>`.
     const onGestureEvent = Animated.event(
-      [{ nativeEvent: { translationX: drag } }],
+      [{ nativeEvent: { handlerData: { translationX: drag } } }],
       { useNativeDriver: true },
     ) as unknown as (...args: unknown[]) => void;
 

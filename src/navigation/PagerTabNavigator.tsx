@@ -22,12 +22,7 @@ import {
 } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Keyboard, StyleSheet, View } from 'react-native';
-import {
-  PanGestureHandler,
-  State,
-  type HandlerStateChangeEvent,
-  type PanGestureHandlerEventPayload,
-} from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '@/shared/theme';
@@ -118,42 +113,40 @@ function PagerTabView({ state, navigation, descriptors }: ViewProps) {
     return () => clearTimeout(timer);
   }, [activeIndex, mountAround]);
 
-  const onStateChange = useCallback(
-    (event: HandlerStateChangeEvent<PanGestureHandlerEventPayload>) => {
-      const { state: gestureState, oldState, translationX, velocityX } =
-        event.nativeEvent;
+  const onActivate = useCallback(() => {
+    pager.begin();
+    mountAround(latest.current.activeIndex); // fallback if idle mounting has not run yet
+  }, [mountAround, pager]);
 
-      if (gestureState === State.ACTIVE) {
-        pager.begin();
-        mountAround(latest.current.activeIndex); // fallback if idle mounting has not run yet
-        return;
-      }
-
-      // Ended, cancelled or failed after having been active.
-      if (oldState !== State.ACTIVE) return;
-
+  // Runs when an active pan ends or is cancelled.
+  const onDeactivate = useCallback(
+    ({ translationX, velocityX }: { translationX: number; velocityX: number }) => {
       const { activeIndex: current, routes, navigation: nav } = latest.current;
       const target = pager.end(translationX, velocityX);
 
       // The pager is already sliding; this moves the navigator's focus along.
       if (target !== current) nav.navigate(routes[target].name);
     },
-    [mountAround, pager],
+    [pager],
   );
+
+  // `useAnimated` + an `Animated.event` as `onUpdate` keeps the drag on the
+  // native side (the detector attaches the event itself, so the scenes below
+  // need no special wrapper).
+  const pan = usePanGesture({
+    enabled: !keyboardVisible,
+    activeOffsetX: [-12, 12],
+    failOffsetY: [-18, 18],
+    useAnimated: true,
+    onUpdate: pager.onGestureEvent,
+    onActivate,
+    onDeactivate,
+  });
 
   return (
     <View style={styles.root}>
-      <PanGestureHandler
-        enabled={!keyboardVisible}
-        activeOffsetX={[-12, 12]}
-        failOffsetY={[-18, 18]}
-        onGestureEvent={pager.onGestureEvent}
-        onHandlerStateChange={onStateChange}
-      >
-        {/* Must be an Animated component: a native `Animated.event` is only
-            attached to the gesture stream through an Animated child. A plain
-            View ignores it, and the page then moves only after release. */}
-        <Animated.View style={styles.scenes}>
+      <GestureDetector gesture={pan}>
+        <View style={styles.scenes}>
           {state.routes.map((route, index) => {
             if (!loaded.includes(route.key)) return null;
 
@@ -177,8 +170,8 @@ function PagerTabView({ state, navigation, descriptors }: ViewProps) {
               </Animated.View>
             );
           })}
-        </Animated.View>
-      </PanGestureHandler>
+        </View>
+      </GestureDetector>
 
       <BottomTabBarHeightCallbackContext.Provider value={setTabBarHeight}>
         <BottomTabBar
