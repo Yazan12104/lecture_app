@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { clearPersistedCache } from '@/shared/api/persister';
 import { queryClient } from '@/shared/api/queryClient';
-import type { AuthSession } from '@/shared/types';
+import type { AuthSession, StudentUser } from '@/shared/types';
 
 const STORAGE_KEY = 'student_session';
 
@@ -116,6 +116,16 @@ export async function setSession(next: AuthSession) {
   await writeStoredSession(next);
 }
 
+/**
+ * Replace the account details of the current session (for example after an
+ * admin approves it) while keeping the same token. No-op if the session was
+ * cleared or belongs to another account in the meantime.
+ */
+export async function updateSessionUser(user: StudentUser) {
+  if (!session || session.user.id !== user.id) return;
+  await setSession({ token: session.token, user });
+}
+
 export async function clearSession() {
   session = null;
   emit();
@@ -126,6 +136,15 @@ export async function clearSession() {
 
 export function useSession() {
   return useSyncExternalStore(subscribe, getSessionSnapshot, getSessionSnapshot);
+}
+
+/**
+ * False for a signed-in student whose account an admin has not approved yet.
+ * Pending students may only reach `/me` and `/auth/logout`, so anything that
+ * calls the content API must stay idle while this is false.
+ */
+export function useIsVerified() {
+  return useSession()?.user.is_verified === true;
 }
 
 export function useIsAuthenticated() {

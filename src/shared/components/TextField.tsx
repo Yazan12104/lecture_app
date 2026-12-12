@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { commonCopy } from "@/shared/copy";
+import { useKeyboardScrollOnFocus } from "@/shared/hooks";
 import { colors, fontFamily, radii, spacing } from "@/shared/theme";
 
 import type { IoniconName } from "./Button";
@@ -22,6 +23,10 @@ type TextFieldProps = {
   label?: string;
   hint?: string;
   error?: string;
+  /** Red border without a message, for fields whose feedback is shown elsewhere. */
+  invalid?: boolean;
+  /** Green border and check mark once the value passes validation. */
+  success?: boolean;
   placeholder?: string;
   secureTextEntry?: boolean;
   keyboardType?: TextInputProps["keyboardType"];
@@ -31,6 +36,11 @@ type TextFieldProps = {
   returnKeyType?: TextInputProps["returnKeyType"];
   multiline?: boolean;
   maxLength?: number;
+  /**
+   * Extra px to keep visible below the field while the keyboard is open, for
+   * feedback rendered under it (for example a password checklist).
+   */
+  keyboardClearance?: number;
   editable?: boolean;
   autoFocus?: boolean;
   accessibilityLabel?: string;
@@ -47,6 +57,8 @@ export function TextField({
   label,
   hint,
   error,
+  invalid = false,
+  success = false,
   placeholder,
   secureTextEntry = false,
   keyboardType,
@@ -56,6 +68,7 @@ export function TextField({
   returnKeyType,
   multiline = false,
   maxLength,
+  keyboardClearance,
   editable = true,
   autoFocus = false,
   accessibilityLabel,
@@ -68,6 +81,8 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const isSecret = secureTextEntry && !revealed;
+  const revealAboveKeyboard = useKeyboardScrollOnFocus();
+  const hasError = Boolean(error) || invalid;
 
   return (
     <View style={style}>
@@ -81,8 +96,9 @@ export function TextField({
         style={[
           styles.field,
           multiline && styles.fieldMultiline,
+          success && !hasError && styles.fieldSuccess,
           focused && styles.fieldFocused,
-          Boolean(error) && styles.fieldError,
+          hasError && styles.fieldError,
           !editable && styles.fieldDisabled,
         ]}
       >
@@ -93,7 +109,10 @@ export function TextField({
         <TextInput
           value={value}
           onChangeText={onChangeText}
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            setFocused(true);
+            revealAboveKeyboard?.(keyboardClearance);
+          }}
           onBlur={() => {
             setFocused(false);
             onBlur?.();
@@ -116,6 +135,14 @@ export function TextField({
           testID={testID}
           style={[styles.input, multiline && styles.inputMultiline]}
         />
+
+        {success && !hasError ? (
+          <Ionicons
+            name="checkmark-circle"
+            size={20}
+            color={colors.success}
+          />
+        ) : null}
 
         {secureTextEntry ? (
           <Pressable
@@ -174,6 +201,9 @@ const styles = StyleSheet.create({
     minHeight: 108,
     alignItems: "flex-start",
     paddingTop: 10,
+  },
+  fieldSuccess: {
+    borderColor: colors.success,
   },
   fieldFocused: {
     borderColor: colors.primary,

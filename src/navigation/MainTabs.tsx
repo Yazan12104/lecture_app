@@ -3,8 +3,10 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { tabTitles } from '@/shared/copy';
+import { useIsVerified } from '@/shared/store/session';
 import { colors, fontFamily } from '@/shared/theme';
 import { isRTL } from '@/shared/utils';
+import { PendingTabScreen } from '@/shared/verification';
 
 import { PackagesScreen } from '@/features/purchase';
 
@@ -17,8 +19,24 @@ import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
+// Stand-ins for the tabs that read the content API. Pending students see these
+// (explanation + refresh) so no request is made until an admin approves them.
+// Home does its own check, and Profile stays real so they can sign out.
+function PendingBrowseTab() {
+  return <PendingTabScreen variant="browse" />;
+}
+
+function PendingPackagesTab() {
+  return <PendingTabScreen variant="packages" />;
+}
+
+function PendingOrdersTab() {
+  return <PendingTabScreen variant="orders" />;
+}
+
 export function MainTabs() {
   const insets = useSafeAreaInsets();
+  const verified = useIsVerified();
 
   return (
     <Tab.Navigator
@@ -76,7 +94,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="BrowseTab"
-        component={BrowseStack}
+        component={verified ? BrowseStack : PendingBrowseTab}
         options={{
           title: tabTitles.browse,
           tabBarIcon: ({ color, size, focused }) => (
@@ -90,7 +108,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="PackagesTab"
-        component={PackagesScreen}
+        component={verified ? PackagesScreen : PendingPackagesTab}
         options={{
           title: tabTitles.packages,
           tabBarIcon: ({ color, size, focused }) => (
@@ -104,7 +122,7 @@ export function MainTabs() {
       />
       <Tab.Screen
         name="OrdersTab"
-        component={OrdersStack}
+        component={verified ? OrdersStack : PendingOrdersTab}
         options={{
           title: tabTitles.orders,
           tabBarIcon: ({ color, size, focused }) => (

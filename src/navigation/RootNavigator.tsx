@@ -1,7 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { PendingApprovalScreen } from '@/features/auth';
 import {
   ContentListScreen,
   SearchScreen,
@@ -48,8 +47,9 @@ export function RootNavigator() {
     );
   }
 
+  // Signed-in students always land in `Main`. While their account is waiting
+  // for approval the tabs render the pending experience themselves.
   const isAuthenticated = session !== null;
-  const isPending = session !== null && !session.user.is_verified;
 
   return (
     <Stack.Navigator
@@ -64,12 +64,6 @@ export function RootNavigator() {
         <Stack.Screen
           name="Auth"
           component={AuthStack}
-          options={{ headerShown: false }}
-        />
-      ) : isPending ? (
-        <Stack.Screen
-          name="PendingApproval"
-          component={PendingApprovalScreen}
           options={{ headerShown: false }}
         />
       ) : (

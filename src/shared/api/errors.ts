@@ -6,6 +6,7 @@ export type ApiErrorCode =
   | 'PARSE'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
+  | 'NOT_VERIFIED'
   | 'LOCKED'
   | 'DUPLICATE_TX'
   | 'URL_EXPIRED'

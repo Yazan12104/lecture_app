@@ -5,13 +5,17 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import type { AuthStackScreenProps } from '@/navigation/types';
 import { Button, Text, TextField } from '@/shared/components';
+import { useLiveForm } from '@/shared/hooks';
 import { setSession } from '@/shared/store/session';
 import { colors, radii, spacing } from '@/shared/theme';
 
 import { loginStudent, registerStudent, type UniversityCard } from '../api';
 import { AuthForm } from '../components/AuthForm';
+import { PasswordFeedback } from '../components/PasswordFeedback';
 import { authCopy } from '../copy';
 import { authErrorMessage } from '../errors';
+import { meetsPasswordRules } from '../password';
+import { registerSchema, type RegisterFormValues } from '../validation';
 
 function guessMime(fileName?: string | null) {
   const lower = (fileName ?? '').toLowerCase();
@@ -36,15 +40,31 @@ function toUniversityCard(
   };
 }
 
+// Keeps the rule chips and strength bar visible under the password field
+// while the keyboard is open.
+const PASSWORD_KEYBOARD_CLEARANCE = 140;
+
+const initialValues: RegisterFormValues = {
+  firstName: '',
+  lastName: '',
+  phone: '',
+  password: '',
+  card: null,
+};
+
 export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>) {
   const queryClient = useQueryClient();
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [card, setCard] = useState<UniversityCard | null>(null);
+  const form = useLiveForm(registerSchema, initialValues);
+  const { values } = form;
+
+  // Server-side or picker failures; field errors come from Zod.
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const card = values.card;
+  const passwordError = form.errorFor('password');
+  const passwordFeedbackVisible =
+    values.password.length > 0 || Boolean(passwordError);
 
   const pickCard = async () => {
     try {
@@ -62,7 +82,7 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
 
       if (result.canceled || result.assets.length === 0) return;
 
-      setCard(toUniversityCard(result.assets[0]));
+      form.setValue('card', toUniversityCard(result.assets[0]));
       setError('');
     } catch {
       setError(authCopy.register.cardInvalid);
@@ -72,38 +92,29 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
   const submit = async () => {
     if (submitting) return;
 
-    if (
-      !firstName.trim() ||
-      !lastName.trim() ||
-      phone.trim().length < 7 ||
-      password.length < 8
-    ) {
-      setError(authCopy.register.invalid);
-      return;
-    }
-
-    if (!card) {
-      setError(authCopy.register.cardRequired);
-      return;
-    }
+    // Reveal every remaining error at once; stop if anything fails.
+    form.touchAll();
+    const data = form.data;
+    if (!data) return;
 
     setSubmitting(true);
     setError('');
 
     try {
       await registerStudent({
-        firstName,
-        lastName,
-        phone,
-        password,
-        universityCard: card,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        phone: data.phone,
+        password: data.password,
+        universityCard: data.card,
       });
 
       // Registration does not issue a token, so sign in with the same
-      // credentials to put the student into the pending-approval state.
+      // credentials. The account is not approved yet, so the student lands on
+      // the "pending verification" experience inside the app.
       const session = await loginStudent({
-        phone: phone.trim(),
-        password,
+        phone: data.phone,
+        password: data.password,
       });
 
       queryClient.clear();
@@ -115,15 +126,20 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
     }
   };
 
+  const clearServerError = () => setError('');
+
   return (
     <AuthForm title={authCopy.register.title} body={authCopy.register.body}>
       <TextField
         label={authCopy.register.firstName}
-        value={firstName}
+        value={values.firstName}
         onChangeText={(value) => {
-          setFirstName(value);
-          setError('');
+          form.setValue('firstName', value);
+          clearServerError();
         }}
+        onBlur={() => form.touch('firstName')}
+        error={form.errorFor('firstName')}
+        success={form.isFieldValid('firstName')}
         autoCapitalize="words"
         autoComplete="given-name"
         icon="person-outline"
@@ -131,11 +147,14 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
       />
       <TextField
         label={authCopy.register.lastName}
-        value={lastName}
+        value={values.lastName}
         onChangeText={(value) => {
-          setLastName(value);
-          setError('');
+          form.setValue('lastName', value);
+          clearServerError();
         }}
+        onBlur={() => form.touch('lastName')}
+        error={form.errorFor('lastName')}
+        success={form.isFieldValid('lastName')}
         autoCapitalize="words"
         autoComplete="family-name"
         icon="person-outline"
@@ -143,29 +162,57 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
       />
       <TextField
         label={authCopy.register.phone}
-        value={phone}
+        value={values.phone}
         onChangeText={(value) => {
-          setPhone(value);
-          setError('');
+          form.setValue('phone', value);
+          clearServerError();
         }}
+        onBlur={() => form.touch('phone')}
+        error={form.errorFor('phone')}
+        success={form.isFieldValid('phone')}
         keyboardType="phone-pad"
         autoComplete="tel"
         icon="call-outline"
         editable={!submitting}
       />
-      <TextField
-        label={authCopy.register.password}
-        value={password}
-        onChangeText={(value) => {
-          setPassword(value);
-          setError('');
-        }}
-        secureTextEntry
-        hint={authCopy.register.passwordHint}
-        autoComplete="new-password"
-        icon="lock-closed-outline"
-        editable={!submitting}
-      />
+      <View>
+        <TextField
+          label={authCopy.register.password}
+          value={values.password}
+          onChangeText={(value) => {
+            form.setValue('password', value);
+            clearServerError();
+          }}
+          onBlur={() => form.touch('password')}
+          hint={
+            passwordFeedbackVisible ? undefined : authCopy.register.passwordHint
+          }
+          // The checklist below is the message; the field only turns red.
+          invalid={Boolean(passwordError)}
+          success={
+            form.isFieldValid('password') && meetsPasswordRules(values.password)
+          }
+          secureTextEntry
+          keyboardClearance={PASSWORD_KEYBOARD_CLEARANCE}
+          autoComplete="new-password"
+          icon="lock-closed-outline"
+          editable={!submitting}
+        />
+        <PasswordFeedback
+          password={values.password}
+          visible={passwordFeedbackVisible}
+        />
+        {passwordError && values.password.length === 0 ? (
+          <Text
+            variant="caption"
+            color={colors.dangerStrong}
+            style={styles.passwordRequired}
+            accessibilityLiveRegion="polite"
+          >
+            {passwordError}
+          </Text>
+        ) : null}
+      </View>
 
       <View style={styles.cardField}>
         <Text variant="label">{authCopy.register.card}</Text>
@@ -200,6 +247,16 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
           disabled={submitting}
           fullWidth
         />
+
+        {form.errorFor('card') ? (
+          <Text
+            variant="caption"
+            color={colors.dangerStrong}
+            accessibilityLiveRegion="polite"
+          >
+            {form.errorFor('card')}
+          </Text>
+        ) : null}
       </View>
 
       {error ? (
@@ -241,6 +298,9 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
 
 const styles = StyleSheet.create({
   line: { alignItems: 'center', gap: spacing.xs },
+  passwordRequired: {
+    marginTop: spacing.xs + 2,
+  },
   cardField: {
     gap: spacing.sm,
   },

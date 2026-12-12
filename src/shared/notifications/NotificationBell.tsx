@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { Text } from '@/shared/components';
+import { useIsVerified } from '@/shared/store/session';
 import { colors, fontFamily, radii } from '@/shared/theme';
 
 import { notificationsCopy } from './copy';
@@ -32,7 +33,11 @@ export function NotificationBell({
   style,
 }: NotificationBellProps) {
   const focused = useIsFocused();
+  const verified = useIsVerified();
   const { count, more } = useUnreadCount(focused);
+
+  // Nothing to show (or fetch) until the account is approved.
+  if (!verified) return null;
 
   const isOnDark = tone === 'onDark';
   const label =

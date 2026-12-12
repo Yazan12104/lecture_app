@@ -22,6 +22,11 @@ import { authCopy } from '../copy';
 
 const POLL_INTERVAL_MS = 15_000;
 
+/**
+ * @deprecated No longer registered in the navigator. Unverified students now
+ * sign in to the normal tabs, where each tab renders `PendingTabScreen`
+ * (see `@/shared/verification`). Kept only until it is safe to delete.
+ */
 export function PendingApprovalScreen() {
   const session = useSession();
   const notified = useRef(false);

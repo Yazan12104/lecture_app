@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { useSession } from '@/shared/store/session';
+import { useIsVerified, useSession } from '@/shared/store/session';
 
 import { listNotifications, type AppNotification } from './api';
 import { useSeenState, type SeenMark } from './seen';
@@ -26,11 +26,13 @@ export function useNotificationsFeed(
   }: { poll?: boolean; windowFocus?: boolean } = {}
 ) {
   const session = useSession();
+  // Pending accounts are rejected by `/notifications`; do not even ask.
+  const verified = useIsVerified();
 
   return useQuery({
     queryKey: notificationKeys.feed(limit),
     queryFn: () => listNotifications({ limit }),
-    enabled: session !== null,
+    enabled: session !== null && verified,
     staleTime: 30_000,
     placeholderData: keepPreviousData,
     // Only the bell on the focused tab opts in, so resuming the app does not

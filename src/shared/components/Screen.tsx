@@ -8,6 +8,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import {
+  KeyboardScrollProvider,
+  useKeyboardAwareScroll,
+} from '@/shared/hooks';
 import { colors, gutter, spacing } from '@/shared/theme';
 
 type Edge = 'top' | 'bottom';
@@ -36,6 +40,9 @@ export function Screen({
   contentStyle,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  // Scrolling screens keep the focused input above the on-screen keyboard.
+  const { scrollRef, onScroll, keyboardHeight, context } =
+    useKeyboardAwareScroll(scroll);
 
   const baseStyle: StyleProp<ViewStyle> = [
     { flex: 1, backgroundColor: colors.background },
@@ -51,24 +58,30 @@ export function Screen({
 
   if (scroll) {
     return (
-      <ScrollView
-        style={baseStyle}
-        contentContainerStyle={[styles.scrollContent, contentStyle]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          onRefresh ? (
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.primary}
-              colors={[colors.primary]}
-            />
-          ) : undefined
-        }
-      >
-        {children}
-      </ScrollView>
+      <KeyboardScrollProvider value={context}>
+        <ScrollView
+          ref={scrollRef}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          style={baseStyle}
+          contentContainerStyle={[styles.scrollContent, contentStyle]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={colors.primary}
+                colors={[colors.primary]}
+              />
+            ) : undefined
+          }
+        >
+          {children}
+          {keyboardHeight > 0 ? <View style={{ height: keyboardHeight }} /> : null}
+        </ScrollView>
+      </KeyboardScrollProvider>
     );
   }
 

@@ -80,6 +80,7 @@ function readEnvelope(payload: unknown): { code?: string; message?: string } {
 const serverCodes: Record<string, ApiErrorCode> = {
   LOCKED: 'LOCKED',
   FORBIDDEN: 'FORBIDDEN',
+  ACCOUNT_NOT_VERIFIED: 'NOT_VERIFIED',
   UNAUTHORIZED: 'UNAUTHORIZED',
   DUPLICATE_TX: 'DUPLICATE_TX',
   URL_EXPIRED: 'URL_EXPIRED',

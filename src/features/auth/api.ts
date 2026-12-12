@@ -2,6 +2,10 @@ import { File as ExpoFile } from 'expo-file-system';
 
 import { api } from '@/shared/api';
 import type { AuthSession, StudentUser } from '@/shared/types';
+import {
+  normalizeSyrianPhone,
+  validateSyrianPhoneNumber,
+} from '@/shared/utils';
 
 type Envelope<T> = {
   success: boolean;
@@ -32,10 +36,21 @@ export type RegisterInput = {
 
 type LoginPayload = StudentUser & { token: string };
 
+/**
+ * Accounts are stored in the canonical local form (09XXXXXXXX), so a Syrian
+ * number typed as +963… or with spaces must be normalised before it is sent.
+ * Anything else is passed through untouched and the server decides.
+ */
+function toServerPhone(phone: string): string {
+  return validateSyrianPhoneNumber(phone)
+    ? normalizeSyrianPhone(phone)
+    : phone.trim();
+}
+
 export async function loginStudent(input: LoginInput): Promise<AuthSession> {
   const response = await api.post<Envelope<LoginPayload>>(
     '/auth/login',
-    { phone: input.phone, password: input.password },
+    { phone: toServerPhone(input.phone), password: input.password },
     { auth: false }
   );
 
@@ -49,7 +64,7 @@ export async function registerStudent(
   const form = new FormData();
   form.append('first_name', input.firstName.trim());
   form.append('last_name', input.lastName.trim());
-  form.append('phone', input.phone.trim());
+  form.append('phone', toServerPhone(input.phone));
   form.append('password', input.password);
 
   const card = input.universityCard;

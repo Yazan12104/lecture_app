@@ -14,13 +14,22 @@ import {
   Text,
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
+import { useIsVerified } from '@/shared/store/session';
 import { colors, gutter, radii, spacing } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
+import { PendingTabScreen } from '@/shared/verification';
 
 import { homeCopy } from '../copy';
 import { continueReading, homeSubjects, pendingOrder } from '../data/mock';
 
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
+  const verified = useIsVerified();
+
+  // Accounts waiting for admin approval get a skeleton with an explanation and
+  // a refresh button instead of the real Home. Nothing below this line runs
+  // (and no API is called) until the account is verified.
+  if (!verified) return <PendingTabScreen variant="home" />;
+
   const root = navigation.getParent()?.getParent();
 
   return (
