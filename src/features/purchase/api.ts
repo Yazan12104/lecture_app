@@ -66,8 +66,13 @@ export async function getPaymentConfig(): Promise<PaymentConfig> {
   return response.data;
 }
 
-export async function listMyPayments(): Promise<Payment[]> {
-  const response = await api.get<Envelope<{ items: Payment[] }>>('/payments/my');
+export async function listMyPayments(
+  params: { page?: number; limit?: number } = {}
+): Promise<Payment[]> {
+  const response = await api.get<Envelope<{ items: Payment[] }>>(
+    '/payments/my',
+    { query: params }
+  );
   return response.data.items;
 }
 

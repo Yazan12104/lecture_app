@@ -1,8 +1,13 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useFocusEffect } from '@react-navigation/native';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useRef } from 'react';
 
 import { STATIC_STALE_MS } from '@/shared/api';
 
 import { createPayment, getPackage, getPayment, getPaymentConfig, listMyPayments, listPackages } from './api';
+
+/** Newest requests first; enough rows to still see an old verified package. */
+const PAYMENTS_PAGE_SIZE = 100;
 
 export const purchaseKeys = {
   payments: ['purchase', 'payments'] as const,
@@ -17,7 +22,32 @@ export function usePaymentConfig() {
 }
 
 export function useMyPayments() {
-  return useQuery({ queryKey: purchaseKeys.payments, queryFn: listMyPayments });
+  const query = useQuery({
+    queryKey: purchaseKeys.payments,
+    queryFn: () => listMyPayments({ limit: PAYMENTS_PAGE_SIZE }),
+    // The admin verifies or rejects requests outside the app, so payment
+    // statuses must refresh whenever a screen mounts or the app returns.
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+
+  const { refetch } = query;
+  const skipFirstFocus = useRef(true);
+
+  // Tab and stack screens stay mounted, so coming back to a screen would
+  // otherwise show the status the admin had already changed. The first focus
+  // is the mount fetch itself, so only later focuses trigger another request.
+  useFocusEffect(
+    useCallback(() => {
+      if (skipFirstFocus.current) {
+        skipFirstFocus.current = false;
+        return;
+      }
+      void refetch();
+    }, [refetch])
+  );
+
+  return query;
 }
 
 export function usePayment(paymentId: string) {
@@ -33,5 +63,13 @@ export function usePackage(packageId: string) {
 }
 
 export function useCreatePayment() {
-  return useMutation({ mutationFn: createPayment });
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createPayment,
+    onSuccess: () => {
+      // A new request must appear in "طلباتي" even if that tab was cached.
+      queryClient.invalidateQueries({ queryKey: purchaseKeys.payments });
+    },
+  });
 }

@@ -55,4 +55,18 @@ export const purchaseCopy = {
       other: 'محتوى',
     },
   },
+  packagePayment: {
+    pendingBadge: 'قيد مراجعة الدفع',
+    pendingTitle: 'طلب الدفع قيد المراجعة',
+    pendingBody: 'تم إرسال طلبك، وستُفتح الباقة بعد تأكيد التحويل من الإدارة.',
+    pendingAction: 'قيد المراجعة',
+    pendingViewOrder: 'عرض تفاصيل الطلب',
+    verifiedBadge: 'الباقة متاحة لك',
+    verifiedTitle: 'الباقة متاحة لك',
+    verifiedAction: 'عرض الباقة',
+    verifiedBody: 'تم تأكيد دفعك، وكل محتويات الباقة مفتوحة الآن.',
+    rejectedBadge: 'تم رفض الدفع',
+    rejectedTitle: 'تم رفض طلب الدفع',
+    rejectedBody: 'يمكنك إعادة إرسال طلب الدفع مع مرجع التحويل الصحيح.',
+  },
 } as const;

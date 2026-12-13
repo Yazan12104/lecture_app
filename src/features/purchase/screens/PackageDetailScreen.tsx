@@ -27,7 +27,8 @@ import { apiErrorCopy, directionalIcon, formatNumber } from '@/shared/utils';
 
 import type { PackageContentTable, PackageItem } from '../api';
 import { purchaseCopy } from '../copy';
-import { usePackage, usePaymentConfig } from '../hooks';
+import { useMyPayments, usePackage, usePaymentConfig } from '../hooks';
+import { getPackagePayment } from '../paymentStatus';
 
 type ItemVisual = {
   icon: IoniconName;
@@ -74,8 +75,10 @@ export function PackageDetailScreen({
 }: RootStackScreenProps<'PackageDetail'>) {
   const { packageId, title } = route.params;
   const query = usePackage(packageId);
+  const paymentsQuery = useMyPayments();
   const currency = usePaymentConfig().data?.currency ?? commonCopy.pricing.currency;
   const pkg = query.data;
+  const payment = getPackagePayment(paymentsQuery.data, packageId);
 
   const sortedItems = useMemo<PackageItem[]>(
     () =>
@@ -109,7 +112,12 @@ export function PackageDetailScreen({
   const isInactive = pkg?.is_active === false;
   const allUnlocked =
     sortedItems.length > 0 && summary.unlockedCount === sortedItems.length;
-  const canPurchase = Boolean(pkg) && !isInactive && !allUnlocked;
+  const canPurchase =
+    Boolean(pkg) &&
+    !isInactive &&
+    !allUnlocked &&
+    payment?.status !== 'pending' &&
+    payment?.status !== 'verified';
 
   return (
     <View style={styles.root}>
@@ -117,9 +125,10 @@ export function PackageDetailScreen({
         scroll
         edges={['bottom']}
         contentStyle={styles.screen}
-        refreshing={query.isRefetching}
+        refreshing={query.isRefetching || paymentsQuery.isRefetching}
         onRefresh={() => {
           void query.refetch();
+          void paymentsQuery.refetch();
         }}
       >
         <Header
@@ -198,7 +207,43 @@ export function PackageDetailScreen({
                 </View>
               </Card>
 
-              {isInactive ? (
+              {payment?.status === 'verified' ? (
+                <Card tone="muted" contentStyle={styles.noticeRow}>
+                  <Ionicons
+                    name="checkmark-circle-outline"
+                    size={18}
+                    color={colors.successStrong}
+                  />
+                  <Text variant="caption" color={colors.successStrong} style={styles.grow}>
+                    {purchaseCopy.packagePayment.verifiedBody}
+                  </Text>
+                </Card>
+              ) : payment?.status === 'pending' ? (
+                <Card tone="primarySoft" contentStyle={styles.statusCard}>
+                  <View style={styles.noticeRow}>
+                    <Ionicons
+                      name="time-outline"
+                      size={18}
+                      color={colors.warningStrong}
+                    />
+                    <Text variant="caption" color={colors.warningStrong} style={styles.grow}>
+                      {purchaseCopy.packagePayment.pendingBody}
+                    </Text>
+                  </View>
+                  <Button
+                    label={purchaseCopy.packagePayment.pendingViewOrder}
+                    variant="secondary"
+                    size="sm"
+                    icon="receipt-outline"
+                    onPress={() =>
+                      navigation.navigate('OrderDetail', {
+                        paymentId: payment.id,
+                      })
+                    }
+                    fullWidth
+                  />
+                </Card>
+              ) : isInactive ? (
                 <Card tone="muted" contentStyle={styles.noticeRow}>
                   <Ionicons
                     name="alert-circle-outline"
@@ -207,6 +252,17 @@ export function PackageDetailScreen({
                   />
                   <Text variant="caption" color={colors.warningStrong} style={styles.grow}>
                     {purchaseCopy.packageDetail.inactiveNotice}
+                  </Text>
+                </Card>
+              ) : payment?.status === 'rejected' && !allUnlocked ? (
+                <Card tone="muted" contentStyle={styles.noticeRow}>
+                  <Ionicons
+                    name="close-circle-outline"
+                    size={18}
+                    color={colors.dangerStrong}
+                  />
+                  <Text variant="caption" color={colors.dangerStrong} style={styles.grow}>
+                    {purchaseCopy.packagePayment.rejectedBody}
                   </Text>
                 </Card>
               ) : allUnlocked ? (
@@ -321,7 +377,20 @@ export function PackageDetailScreen({
               <PriceTag amount={pkg.price} currency={currency} size="md" />
             </View>
             <Button
-              label={purchaseCopy.packages.buyAction}
+              label={
+                payment?.status === 'pending'
+                  ? purchaseCopy.packagePayment.pendingAction
+                  : payment?.status === 'verified'
+                    ? purchaseCopy.packagePayment.verifiedBadge
+                    : purchaseCopy.packages.buyAction
+              }
+              icon={
+                payment?.status === 'pending'
+                  ? 'time-outline'
+                  : payment?.status === 'verified'
+                    ? 'checkmark-circle-outline'
+                    : undefined
+              }
               disabled={!canPurchase}
               onPress={() =>
                 navigation.navigate('UnlockSubject', {
@@ -372,6 +441,9 @@ const styles = StyleSheet.create({
   noticeRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
+  },
+  statusCard: {
     gap: spacing.sm,
   },
   grow: {
