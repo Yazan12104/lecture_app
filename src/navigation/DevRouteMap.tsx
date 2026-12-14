@@ -164,9 +164,9 @@ const rootRoutes: RouteItem[] = [
     run: (nav) => nav.navigate('EditProfile'),
   },
   {
-    label: 'ChangePassword',
+    label: 'Terms',
     detail: 'profile',
-    run: (nav) => nav.navigate('ChangePassword'),
+    run: (nav) => nav.navigate('Terms'),
   },
   {
     label: 'Settings',

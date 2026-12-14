@@ -72,10 +72,10 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
             onPress={() => root?.navigate('EditProfile')}
           />
           <ListRow
-            title={profileCopy.menu.password}
-            subtitle={profileCopy.menu.passwordHint}
-            leading={<IconChip icon="lock-closed-outline" tone="mint" size={38} />}
-            onPress={() => root?.navigate('ChangePassword')}
+            title={profileCopy.menu.terms}
+            subtitle={profileCopy.menu.termsHint}
+            leading={<IconChip icon="document-text-outline" tone="mint" size={38} />}
+            onPress={() => root?.navigate('Terms')}
           />
           <ListRow
             title={profileCopy.menu.settings}

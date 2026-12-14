@@ -19,7 +19,7 @@ export const screenTitles = {
     order: 'الطلب',
     mySubjects: 'موادي',
     editProfile: 'تعديل الملف',
-    changePassword: 'تغيير كلمة المرور',
+    terms: 'الشروط والأحكام',
     settings: 'الإعدادات',
     support: 'الدعم',
   },

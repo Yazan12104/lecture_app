@@ -10,10 +10,10 @@ import { MySubjectsScreen } from '@/features/library';
 import { DesignSystemScreen } from '@/features/dev';
 import { NotificationsScreen } from '@/features/notifications';
 import {
-  ChangePasswordScreen,
   EditProfileScreen,
   SettingsScreen,
   SupportScreen,
+  TermsAndConditionsScreen,
 } from '@/features/profile';
 import {
   OrderDetailScreen,
@@ -155,9 +155,9 @@ export function RootNavigator() {
               options={{ title: screenTitles.main.editProfile }}
             />
             <Stack.Screen
-              name="ChangePassword"
-              component={ChangePasswordScreen}
-              options={{ title: screenTitles.main.changePassword }}
+              name="Terms"
+              component={TermsAndConditionsScreen}
+              options={{ title: screenTitles.main.terms }}
             />
             <Stack.Screen
               name="Settings"

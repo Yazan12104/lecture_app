@@ -74,7 +74,7 @@ export type RootStackParamList = {
 
   MySubjects: undefined;
   EditProfile: undefined;
-  ChangePassword: undefined;
+  Terms: undefined;
   Settings: undefined;
   Support: undefined;
 
