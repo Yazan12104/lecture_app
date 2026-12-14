@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import { colors, withAlpha, type Banner } from '@/shared/theme';
+import { withAlpha, type Banner, useThemeColors } from '@/shared/theme';
 
 import { bannerFit, type Size } from './bannerLayout';
 
@@ -24,6 +24,7 @@ export function BannerBackdrop({
   scrim = 0.2,
   initialSize,
 }: BannerBackdropProps) {
+  const colors = useThemeColors();
   const [size, setSize] = useState<Size | null>(initialSize ?? null);
 
   return (

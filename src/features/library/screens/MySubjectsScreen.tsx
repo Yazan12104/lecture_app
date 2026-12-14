@@ -11,13 +11,14 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { subjectIcon } from '@/shared/utils';
 
 import { libraryCopy } from '../copy';
 import { mySubjects } from '../data/mock';
 
 export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubjects'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const average = mySubjects.length
     ? Math.round(
         (mySubjects.reduce((sum, subject) => sum + subject.progress, 0) /
@@ -121,62 +122,63 @@ export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubject
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xl,
-  },
-  body: {
-    padding: gutter,
-    gap: spacing.md,
-  },
-  summary: {
-    overflow: 'hidden',
-    gap: spacing.lg,
-  },
-  summaryMark: {
-    position: 'absolute',
-    end: -36,
-    top: -30,
-  },
-  summaryHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  summaryIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.onDarkSurface,
-  },
-  stats: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
-  },
-  statsDivider: {
-    width: StyleSheet.hairlineWidth,
-    alignSelf: 'stretch',
-    backgroundColor: colors.onDarkBorder,
-  },
-  grow: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  list: {
-    gap: spacing.md,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  progress: {
-    marginTop: spacing.md,
-  },
-  empty: {
-    marginTop: spacing.xxxl,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xl,
+    },
+    body: {
+      padding: gutter,
+      gap: spacing.md,
+    },
+    summary: {
+      overflow: 'hidden',
+      gap: spacing.lg,
+    },
+    summaryMark: {
+      position: 'absolute',
+      end: -36,
+      top: -30,
+    },
+    summaryHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    summaryIcon: {
+      width: 46,
+      height: 46,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.onDarkSurface,
+    },
+    stats: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.lg,
+    },
+    statsDivider: {
+      width: StyleSheet.hairlineWidth,
+      alignSelf: 'stretch',
+      backgroundColor: colors.onDarkBorder,
+    },
+    grow: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    list: {
+      gap: spacing.md,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    progress: {
+      marginTop: spacing.md,
+    },
+    empty: {
+      marginTop: spacing.xxxl,
+    },
+  })

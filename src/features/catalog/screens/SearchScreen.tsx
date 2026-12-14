@@ -15,7 +15,7 @@ import {
   Text,
   TextField,
 } from '@/shared/components';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
@@ -23,6 +23,7 @@ import { halfTitle, yearTitle } from '../data/constants';
 import { useAllSubjects } from '../hooks';
 
 export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const [query, setQuery] = useState('');
   const normalized = query.trim().toLowerCase();
   const { data, isPending, isError, error, isRefetching, refetch } =
@@ -151,51 +152,52 @@ export function SearchScreen({ navigation }: RootStackScreenProps<'Search'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xl,
-  },
-  body: {
-    padding: gutter,
-    gap: spacing.md,
-  },
-  hint: {
-    overflow: 'hidden',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.xs,
-  },
-  hintMark: {
-    position: 'absolute',
-    end: -30,
-    bottom: -40,
-  },
-  hintIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.onDarkSurface,
-  },
-  grow: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  list: {
-    gap: spacing.sm,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  texts: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  empty: {
-    marginTop: spacing.xxxl,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xl,
+    },
+    body: {
+      padding: gutter,
+      gap: spacing.md,
+    },
+    hint: {
+      overflow: 'hidden',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      marginTop: spacing.xs,
+    },
+    hintMark: {
+      position: 'absolute',
+      end: -30,
+      bottom: -40,
+    },
+    hintIcon: {
+      width: 46,
+      height: 46,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.onDarkSurface,
+    },
+    grow: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    list: {
+      gap: spacing.sm,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    texts: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    empty: {
+      marginTop: spacing.xxxl,
+    },
+  })

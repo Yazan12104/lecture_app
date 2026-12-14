@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 
 import { commonCopy } from '@/shared/copy';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { Text } from './Text';
 
@@ -17,6 +17,7 @@ type OfflineNoticeProps = {
 
 /** Shown above cached data when the latest refresh failed. */
 export function OfflineNotice({ style }: OfflineNoticeProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   return (
     <View
       style={[styles.base, style]}
@@ -35,17 +36,18 @@ export function OfflineNotice({ style }: OfflineNoticeProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.warningSoft,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  text: {
-    flex: 1,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.warningSoft,
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    text: {
+      flex: 1,
+    },
+  })

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemeColors, type ThemeColors } from '@/shared/theme';
 
 import type { IoniconName } from './Button';
 import { Text } from './Text';
@@ -22,23 +22,27 @@ type BadgeProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const soft: Record<BadgeTone, { bg: string; fg: string }> = {
+const softTones = (
+  colors: ThemeColors,
+): Record<BadgeTone, { bg: string; fg: string }> => ({
   neutral: { bg: colors.surfaceSunken, fg: colors.textMuted },
-  primary: { bg: colors.primarySoft, fg: colors.primaryPressed },
+  primary: { bg: colors.primarySoft, fg: colors.primaryStrong },
   success: { bg: colors.successSoft, fg: colors.successStrong },
   warning: { bg: colors.warningSoft, fg: colors.warningStrong },
   danger: { bg: colors.dangerSoft, fg: colors.dangerStrong },
   info: { bg: colors.infoSoft, fg: colors.infoStrong },
-};
+});
 
-const solid: Record<BadgeTone, { bg: string; fg: string }> = {
+const solidTones = (
+  colors: ThemeColors,
+): Record<BadgeTone, { bg: string; fg: string }> => ({
   neutral: { bg: colors.textMuted, fg: colors.textOnDark },
   primary: { bg: colors.primary, fg: colors.navyDeep },
   success: { bg: colors.success, fg: colors.navyDeep },
   warning: { bg: colors.warning, fg: colors.navyDeep },
   danger: { bg: colors.danger, fg: colors.textOnDark },
   info: { bg: colors.info, fg: colors.textOnDark },
-};
+});
 
 export function Badge({
   label,
@@ -47,7 +51,9 @@ export function Badge({
   icon,
   style,
 }: BadgeProps) {
-  const palette = variant === 'solid' ? solid[tone] : soft[tone];
+  const colors = useThemeColors();
+  const palette =
+    variant === 'solid' ? solidTones(colors)[tone] : softTones(colors)[tone];
 
   return (
     <View

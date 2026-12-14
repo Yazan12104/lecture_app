@@ -1,13 +1,14 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { HomeScreen } from '@/features/home';
-import { colors } from '@/shared/theme';
+import { useThemeColors } from '@/shared/theme';
 
 import type { HomeStackParamList } from '../types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
 export function HomeStack() {
+  const colors = useThemeColors();
   return (
     <Stack.Navigator
       screenOptions={{

@@ -25,21 +25,21 @@ import {
   TextField,
 } from '@/shared/components';
 import { commonCopy } from '@/shared/copy';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
-
-const swatches = [
-  { label: 'navy', color: colors.navy },
-  { label: 'primary', color: colors.primary },
-  { label: 'success', color: colors.success },
-  { label: 'warning', color: colors.warning },
-  { label: 'danger', color: colors.danger },
-  { label: 'info', color: colors.info },
-  { label: 'mint', color: colors.accentMint },
-  { label: 'peach', color: colors.accentPeach },
-];
+import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 export function DesignSystemScreen() {
+  const { colors, styles } = useThemedStyles(createStyles);
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
+  const swatches = [
+    { label: 'navy', color: colors.navy },
+    { label: 'primary', color: colors.primary },
+    { label: 'success', color: colors.success },
+    { label: 'warning', color: colors.warning },
+    { label: 'danger', color: colors.danger },
+    { label: 'info', color: colors.info },
+    { label: 'mint', color: colors.accentMint },
+    { label: 'peach', color: colors.accentPeach },
+  ];
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('secret123');
@@ -315,6 +315,7 @@ function Section({
   title: string;
   children: ReactNode;
 }) {
+  const { styles } = useThemedStyles(createStyles);
   return (
     <View style={styles.section}>
       <Text variant="headline">{title}</Text>
@@ -323,65 +324,66 @@ function Section({
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    paddingBottom: spacing.giant,
-  },
-  body: {
-    paddingHorizontal: gutter,
-    paddingTop: spacing.xl,
-    gap: spacing.xxxl,
-  },
-  section: {
-    gap: spacing.md,
-  },
-  sectionBody: {
-    gap: spacing.md,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  wrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  swatches: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-  },
-  swatchItem: {
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  swatch: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  spread: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  divider: {
-    marginVertical: spacing.md,
-  },
-  progress: {
-    marginTop: spacing.xs,
-  },
-  skeletonStack: {
-    gap: spacing.sm,
-  },
-  rtlNote: {
-    marginTop: spacing.sm,
-  },
-  sheetButton: {
-    marginTop: spacing.lg,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    content: {
+      paddingBottom: spacing.giant,
+    },
+    body: {
+      paddingHorizontal: gutter,
+      paddingTop: spacing.xl,
+      gap: spacing.xxxl,
+    },
+    section: {
+      gap: spacing.md,
+    },
+    sectionBody: {
+      gap: spacing.md,
+    },
+    row: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    wrap: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+    swatches: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.md,
+    },
+    swatchItem: {
+      alignItems: 'center',
+      gap: spacing.xs,
+    },
+    swatch: {
+      width: 44,
+      height: 44,
+      borderRadius: radii.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    spread: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: spacing.sm,
+    },
+    divider: {
+      marginVertical: spacing.md,
+    },
+    progress: {
+      marginTop: spacing.xs,
+    },
+    skeletonStack: {
+      gap: spacing.sm,
+    },
+    rtlNote: {
+      marginTop: spacing.sm,
+    },
+    sheetButton: {
+      marginTop: spacing.lg,
+    },
+  })

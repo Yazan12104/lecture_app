@@ -17,7 +17,7 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import type { PdfContentType } from '@/shared/types';
 
 import { readerCopy } from '../copy';
@@ -46,6 +46,7 @@ export function PdfViewerScreen({
   type,
   title,
 }: PdfViewerScreenProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const webViewRef = useRef<WebView<object>>(null);
@@ -245,32 +246,33 @@ export function PdfViewerScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: colors.navy,
-  },
-  body: {
-    flex: 1,
-    backgroundColor: colors.surfaceSunken,
-  },
-  webView: {
-    flex: 1,
-    backgroundColor: colors.surfaceSunken,
-  },
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.xxl,
-    backgroundColor: colors.surfaceSunken,
-  },
-  errorWrap: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      backgroundColor: colors.navy,
+    },
+    body: {
+      flex: 1,
+      backgroundColor: colors.surfaceSunken,
+    },
+    webView: {
+      flex: 1,
+      backgroundColor: colors.surfaceSunken,
+    },
+    overlay: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.md,
+      padding: spacing.xxl,
+      backgroundColor: colors.surfaceSunken,
+    },
+    errorWrap: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+  })

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BannerPreloader } from '@/shared/components';
 import { tabTitles } from '@/shared/copy';
 import { useIsVerified } from '@/shared/store/session';
-import { colors, fontFamily } from '@/shared/theme';
+import { fontFamily, useThemeColors } from '@/shared/theme';
 import { PendingTabScreen } from '@/shared/verification';
 
 import { PackagesScreen } from '@/features/purchase';
@@ -36,6 +36,7 @@ function PendingOrdersTab() {
 }
 
 export function MainTabs() {
+  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const verified = useIsVerified();
   const { width } = useWindowDimensions();

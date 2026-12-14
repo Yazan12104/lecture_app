@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { commonCopy } from '@/shared/copy';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemeColors } from '@/shared/theme';
 
 import { Card } from './Card';
 
@@ -27,6 +27,7 @@ export function Skeleton({
   radius = radii.sm,
   style,
 }: SkeletonProps) {
+  const colors = useThemeColors();
   const [opacity] = useState(() => new Animated.Value(0.5));
 
   useEffect(() => {

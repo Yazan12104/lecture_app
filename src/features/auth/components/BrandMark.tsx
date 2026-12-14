@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from '@/shared/theme';
+import { useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 type BrandMarkProps = {
   accessibilityLabel: string;
@@ -16,6 +16,7 @@ export function BrandMark({
   size = 56,
   style,
 }: BrandMarkProps) {
+  const { styles } = useThemedStyles(createStyles);
   return (
     <View
       style={[
@@ -36,12 +37,13 @@ export function BrandMark({
   );
 }
 
-const styles = StyleSheet.create({
-  frame: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.onDarkSurface,
-    borderWidth: 1,
-    borderColor: colors.onDarkBorder,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    frame: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.onDarkSurface,
+      borderWidth: 1,
+      borderColor: colors.onDarkBorder,
+    },
+  })

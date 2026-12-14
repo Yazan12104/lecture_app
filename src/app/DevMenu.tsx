@@ -3,9 +3,10 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { navigationRef } from '@/navigation';
-import { colors, shadows } from '@/shared/theme';
+import { shadows, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 export function DevMenu() {
+  const { colors, styles } = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
 
   if (!__DEV__) return null;
@@ -30,20 +31,21 @@ export function DevMenu() {
   );
 }
 
-const styles = StyleSheet.create({
-  fab: {
-    position: 'absolute',
-    // Arabic-only app: the FAB belongs on the physical left.
-    left: 16,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.navy,
-    ...shadows.md,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    fab: {
+      position: 'absolute',
+      // Arabic-only app: the FAB belongs on the physical left.
+      left: 16,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.navy,
+      ...shadows.md,
+    },
+    pressed: {
+      opacity: 0.75,
+    },
+  })

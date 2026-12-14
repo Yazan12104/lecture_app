@@ -3,7 +3,7 @@ import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { RadiantPhoto, Text } from '@/shared/components';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { authCopy } from '../copy';
 import {
@@ -102,6 +102,7 @@ type SlidePanelProps = {
 };
 
 function SlidePanel({ page, slide, position, width, photoSize }: SlidePanelProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const style = useMemo(() => {
     const photoX = LOOP_DIRECTION * width * 0.5;
     const textX = LOOP_DIRECTION * width * 0.9;
@@ -155,6 +156,7 @@ function SlidePanel({ page, slide, position, width, photoSize }: SlidePanelProps
 }
 
 function Dots({ position, count }: { position: Animated.Value; count: number }) {
+  const { styles } = useThemedStyles(createStyles);
   const dots = useMemo(() => {
     const folded = foldPosition(position, count);
     return Array.from({ length: count }, (_, index) => ({
@@ -178,30 +180,31 @@ function Dots({ position, count }: { position: Animated.Value; count: number }) 
   );
 }
 
-const styles = StyleSheet.create({
-  photo: {
-    alignItems: 'center',
-  },
-  text: {
-    position: 'absolute',
-    start: spacing.xl,
-    end: spacing.xl,
-    gap: spacing.sm,
-    alignItems: 'center',
-  },
-  dots: {
-    position: 'absolute',
-    bottom: 0,
-    start: 0,
-    end: 0,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.md,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.textOnDark,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    photo: {
+      alignItems: 'center',
+    },
+    text: {
+      position: 'absolute',
+      start: spacing.xl,
+      end: spacing.xl,
+      gap: spacing.sm,
+      alignItems: 'center',
+    },
+    dots: {
+      position: 'absolute',
+      bottom: 0,
+      start: 0,
+      end: 0,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: spacing.md,
+    },
+    dot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.textOnDark,
+    },
+  })

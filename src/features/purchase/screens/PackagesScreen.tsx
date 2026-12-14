@@ -15,7 +15,7 @@ import {
   Text,
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
-import { banners, colors, gutter, spacing } from '@/shared/theme';
+import { banners, gutter, spacing, useThemeColors } from '@/shared/theme';
 import { apiErrorCopy } from '@/shared/utils';
 
 import { purchaseCopy } from '../copy';
@@ -23,6 +23,7 @@ import { useMyPayments, usePackages, usePaymentConfig } from '../hooks';
 import { getPackagePayment } from '../paymentStatus';
 
 export function PackagesScreen({ navigation }: PackagesTabScreenProps) {
+  const colors = useThemeColors();
   const query = usePackages();
   const paymentsQuery = useMyPayments();
   const currency = usePaymentConfig().data?.currency;

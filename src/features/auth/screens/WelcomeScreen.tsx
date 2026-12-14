@@ -4,7 +4,7 @@ import { Animated, StyleSheet, View } from "react-native";
 import type { AuthStackScreenProps } from "@/navigation/types";
 import { Button, Screen, Text } from "@/shared/components";
 import { commonCopy } from "@/shared/copy";
-import { colors, gutter, spacing } from "@/shared/theme";
+import { gutter, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { BrandMark } from "../components/BrandMark";
 import { WelcomeBackdrop } from "../components/WelcomeBackdrop";
@@ -15,6 +15,7 @@ import { welcomeSlides } from "../welcomeSlides";
 const tones = welcomeSlides.map((slide) => slide.tone);
 
 export function WelcomeScreen({ navigation }: AuthStackScreenProps<"Welcome">) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const copy = authCopy.welcome;
 
   // Shared by the carousel (which moves it) and the backdrop (which follows it).
@@ -63,39 +64,40 @@ export function WelcomeScreen({ navigation }: AuthStackScreenProps<"Welcome">) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.navyDeep,
-  },
-  screen: {
-    backgroundColor: colors.transparent,
-  },
-  content: {
-    flexGrow: 1,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
-    alignItems: "center",
-  },
-  stage: {
-    flex: 1,
-    justifyContent: "center",
-    paddingBottom: spacing.giant,
-  },
-  brandRow: {
-    direction: "rtl",
-    width: "100%",
-    maxWidth: 520,
-    paddingHorizontal: gutter,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  footer: {
-    width: "100%",
-    maxWidth: 520,
-    paddingHorizontal: gutter,
-    gap: spacing.sm,
-    marginTop: spacing.lg,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: colors.navyDeep,
+    },
+    screen: {
+      backgroundColor: colors.transparent,
+    },
+    content: {
+      flexGrow: 1,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.xl,
+      alignItems: "center",
+    },
+    stage: {
+      flex: 1,
+      justifyContent: "center",
+      paddingBottom: spacing.giant,
+    },
+    brandRow: {
+      direction: "rtl",
+      width: "100%",
+      maxWidth: 520,
+      paddingHorizontal: gutter,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+    },
+    footer: {
+      width: "100%",
+      maxWidth: 520,
+      paddingHorizontal: gutter,
+      gap: spacing.sm,
+      marginTop: spacing.lg,
+    },
+  })

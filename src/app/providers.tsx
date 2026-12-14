@@ -14,7 +14,7 @@ import {
   getToken,
   hydrateSession,
 } from '@/shared/store/session';
-import { banners, colors } from '@/shared/theme';
+import { banners, ThemeProvider, useThemeColors } from '@/shared/theme';
 import { preloadImages } from '@/shared/utils';
 
 import { appFonts } from './fonts';
@@ -23,7 +23,8 @@ type ProvidersProps = {
   children: ReactNode;
 };
 
-export function Providers({ children }: ProvidersProps) {
+function ProvidersContent({ children }: ProvidersProps) {
+  const colors = useThemeColors();
   const [fontsLoaded, fontError] = useFonts(appFonts);
 
   useEffect(() => {
@@ -57,21 +58,29 @@ export function Providers({ children }: ProvidersProps) {
   // Keep the splash coloured while the Arabic font files load.
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={styles.loading}>
+      <View style={[styles.loading, { backgroundColor: colors.background }]}>
         <ActivityIndicator color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <SafeAreaProvider>
-      <PersistQueryClientProvider
-        client={queryClient}
-        persistOptions={persistOptions}
-      >
-        {children}
-      </PersistQueryClientProvider>
-    </SafeAreaProvider>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={persistOptions}
+    >
+      {children}
+    </PersistQueryClientProvider>
+  );
+}
+
+export function Providers({ children }: ProvidersProps) {
+  return (
+    <ThemeProvider>
+      <SafeAreaProvider>
+        <ProvidersContent>{children}</ProvidersContent>
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 }
 
@@ -80,6 +89,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
   },
 });

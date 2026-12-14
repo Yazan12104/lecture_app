@@ -15,7 +15,7 @@ import {
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
 import { useIsVerified } from '@/shared/store/session';
-import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 import { PendingTabScreen } from '@/shared/verification';
 
@@ -27,6 +27,7 @@ import { continueReading, homeSubjects, pendingOrder } from '../data/mock';
 const HOME_HEADER_STRETCH = 1.04;
 
 export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const verified = useIsVerified();
 
   // Accounts waiting for admin approval get a skeleton with an explanation and
@@ -186,89 +187,90 @@ export function HomeScreen({ navigation }: HomeStackScreenProps<'Home'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xl,
-  },
-  body: {
-    direction: 'ltr',
-    padding: gutter,
-    gap: spacing.md,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  orderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  orderIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-  },
-  grow: {
-    flex: 1,
-    gap: 2,
-  },
-  continueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  progress: {
-    marginTop: spacing.xs,
-  },
-  play: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-  },
-  subjectCell: {
-    flexBasis: '47%',
-    flexGrow: 1,
-  },
-  subjectCard: {
-    minHeight: 138,
-    gap: spacing.sm,
-  },
-  subjectTitle: {
-    minHeight: 48,
-  },
-  browseCard: {
-    overflow: 'hidden',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  browseIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.onDarkSurface,
-  },
-  browseArrow: {
-    width: 32,
-    height: 32,
-    borderRadius: radii.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.onDarkSurface,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xl,
+    },
+    body: {
+      direction: 'ltr',
+      padding: gutter,
+      gap: spacing.md,
+    },
+    headerActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    orderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    orderIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+    },
+    grow: {
+      flex: 1,
+      gap: 2,
+    },
+    continueRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    progress: {
+      marginTop: spacing.xs,
+    },
+    play: {
+      width: 38,
+      height: 38,
+      borderRadius: radii.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.md,
+    },
+    subjectCell: {
+      flexBasis: '47%',
+      flexGrow: 1,
+    },
+    subjectCard: {
+      minHeight: 138,
+      gap: spacing.sm,
+    },
+    subjectTitle: {
+      minHeight: 48,
+    },
+    browseCard: {
+      overflow: 'hidden',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    browseIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.onDarkSurface,
+    },
+    browseArrow: {
+      width: 32,
+      height: 32,
+      borderRadius: radii.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.onDarkSurface,
+    },
+  })

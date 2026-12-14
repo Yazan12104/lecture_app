@@ -27,7 +27,7 @@ import {
   type AppNotification,
 } from '@/shared/notifications';
 import { useSession } from '@/shared/store/session';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { gutter, spacing, useThemeColors } from '@/shared/theme';
 import { apiErrorCopy, directionalIcon, formatRelativeTime } from '@/shared/utils';
 
 export function NotificationsScreen({
@@ -138,6 +138,7 @@ function NotificationRow({
   notification,
   onOpenPackage,
 }: NotificationRowProps) {
+  const colors = useThemeColors();
   const isOffer = notification.type === 'package_offer';
   const canOpen = isOffer && Boolean(notification.package_id);
 

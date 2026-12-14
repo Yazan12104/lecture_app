@@ -10,7 +10,7 @@ import {
 
 import { Text } from '@/shared/components';
 import { useIsVerified } from '@/shared/store/session';
-import { colors, fontFamily, radii } from '@/shared/theme';
+import { fontFamily, radii, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { notificationsCopy } from './copy';
 import { useUnreadCount } from './hooks';
@@ -32,6 +32,7 @@ export function NotificationBell({
   size = 38,
   style,
 }: NotificationBellProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const focused = useIsFocused();
   const verified = useIsVerified();
   const { count, more } = useUnreadCount(focused);
@@ -67,7 +68,7 @@ export function NotificationBell({
       <Ionicons
         name="notifications-outline"
         size={Math.round(size * 0.5)}
-        color={isOnDark ? colors.textOnDark : colors.navy}
+        color={isOnDark ? colors.textOnDark : colors.text}
       />
 
       {count > 0 ? (
@@ -92,35 +93,36 @@ export function NotificationBell({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.circle,
-  },
-  bordered: {
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 3,
-    borderRadius: radii.pill,
-    borderWidth: 2,
-    backgroundColor: colors.danger,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: {
-    fontFamily: fontFamily.semibold,
-    fontSize: 10,
-    lineHeight: 13,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radii.circle,
+    },
+    bordered: {
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+    badge: {
+      position: 'absolute',
+      top: -4,
+      right: -4,
+      minWidth: 18,
+      height: 18,
+      paddingHorizontal: 3,
+      borderRadius: radii.pill,
+      borderWidth: 2,
+      backgroundColor: colors.danger,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    badgeText: {
+      fontFamily: fontFamily.semibold,
+      fontSize: 10,
+      lineHeight: 13,
+    },
+  })

@@ -7,7 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, radii } from '@/shared/theme';
+import { radii, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import type { IoniconName } from './Button';
 import { Text } from './Text';
@@ -27,20 +27,21 @@ export function Chip({
   icon,
   style,
 }: ChipProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const body = (
     <>
       {icon ? (
         <Ionicons
           name={icon}
           size={15}
-          color={selected ? colors.navy : colors.textMuted}
+          color={selected ? colors.primaryStrong : colors.textMuted}
         />
       ) : null}
       <Text
         variant="label"
         style={[
           styles.label,
-          { color: selected ? colors.navy : colors.textMuted },
+          { color: selected ? colors.primaryStrong : colors.textMuted },
         ]}
       >
         {label}
@@ -70,29 +71,30 @@ export function Chip({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    minHeight: 34,
-  },
-  selected: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primary,
-  },
-  unselected: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-  },
-  label: {
-    fontSize: 13,
-    lineHeight: 20,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      paddingHorizontal: 12,
+      minHeight: 34,
+    },
+    selected: {
+      backgroundColor: colors.primarySoft,
+      borderColor: colors.primary,
+    },
+    unselected: {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
+    },
+    label: {
+      fontSize: 13,
+      lineHeight: 20,
+    },
+    pressed: {
+      opacity: 0.75,
+    },
+  })

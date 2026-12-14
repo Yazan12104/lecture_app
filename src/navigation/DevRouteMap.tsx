@@ -9,7 +9,7 @@ import {
   setSession,
   useIsAuthenticated,
 } from '@/shared/store/session';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import type { RootStackParamList } from './types';
 
@@ -213,6 +213,7 @@ const authRoutes: RouteItem[] = [
 ];
 
 export function DevRouteMap() {
+  const { colors, styles } = useThemedStyles(createStyles);
   const navigation = useNavigation<Nav>();
   const isAuthenticated = useIsAuthenticated();
   const insets = useSafeAreaInsets();
@@ -320,54 +321,55 @@ export function DevRouteMap() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  modeCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: spacing.lg,
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  switchButton: {
-    marginTop: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.primary,
-    borderRadius: radii.pill,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-  switchLabel: {
-    color: colors.textOnDark,
-  },
-  sectionTitle: {
-    marginBottom: spacing.xs,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-  rowText: {
-    flex: 1,
-    gap: 2,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: spacing.lg,
+      gap: spacing.sm,
+    },
+    modeCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: spacing.lg,
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    switchButton: {
+      marginTop: spacing.sm,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.primary,
+      borderRadius: radii.pill,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
+    },
+    switchLabel: {
+      color: colors.textOnDark,
+    },
+    sectionTitle: {
+      marginBottom: spacing.xs,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
+    },
+    rowText: {
+      flex: 1,
+      gap: 2,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+  })

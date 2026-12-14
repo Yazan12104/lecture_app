@@ -19,7 +19,7 @@ import {
 } from '@/shared/components';
 import { useQuizProgressSummary } from '@/shared/store/quizStorage';
 import type { ContentSection, ContentType } from '@/shared/types';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import type { CatalogContentItem } from '../api';
@@ -50,6 +50,7 @@ export function ContentListScreen({
   navigation,
   route,
 }: RootStackScreenProps<'ContentList'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const { subjectId, section } = route.params;
   const [lockedItem, setLockedItem] = useState<CatalogContentItem | null>(null);
 
@@ -226,53 +227,54 @@ export function ContentListScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xl,
-  },
-  body: {
-    direction: 'ltr',
-    padding: gutter,
-    gap: spacing.sm,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  number: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
-  },
-  numberLocked: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  texts: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  trailing: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    alignSelf: 'center',
-  },
-  empty: {
-    marginTop: spacing.xxxl,
-  },
-  sheetItem: {
-    marginBottom: spacing.xs,
-  },
-  sheetPrice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.lg,
-  },
-  sheetText: {
-    marginBottom: spacing.lg,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xl,
+    },
+    body: {
+      direction: 'ltr',
+      padding: gutter,
+      gap: spacing.sm,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    number: {
+      width: 42,
+      height: 42,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
+    },
+    numberLocked: {
+      backgroundColor: colors.surfaceMuted,
+    },
+    texts: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    trailing: {
+      alignItems: 'center',
+      gap: spacing.xs,
+      alignSelf: 'center',
+    },
+    empty: {
+      marginTop: spacing.xxxl,
+    },
+    sheetItem: {
+      marginBottom: spacing.xs,
+    },
+    sheetPrice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: spacing.lg,
+    },
+    sheetText: {
+      marginBottom: spacing.lg,
+    },
+  })

@@ -1,13 +1,14 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ProfileScreen } from '@/features/profile';
-import { colors } from '@/shared/theme';
+import { useThemeColors } from '@/shared/theme';
 
 import type { ProfileStackParamList } from '../types';
 
 const Stack = createNativeStackNavigator<ProfileStackParamList>();
 
 export function ProfileStack() {
+  const colors = useThemeColors();
   return (
     <Stack.Navigator
       screenOptions={{

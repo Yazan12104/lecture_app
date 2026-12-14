@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { colors } from '@/shared/theme';
+import { glowTones } from '@/shared/theme';
 import { preloadImages } from '@/shared/utils';
 
 import { authCopy } from './copy';
@@ -26,11 +26,11 @@ const photos = [
 // Vibrant light tones from the palette's blue-violet family, one step apart,
 // so each figure glows differently but the set still belongs together.
 const tones = [
-  colors.glowPeriwinkle,
-  colors.glowAzure,
-  colors.glowViolet,
-  colors.glowCyan,
-  colors.glowOrchid,
+  glowTones.periwinkle,
+  glowTones.azure,
+  glowTones.violet,
+  glowTones.cyan,
+  glowTones.orchid,
 ] as const;
 
 /** One app feature per photo, in the order of authCopy.welcome.slides. */

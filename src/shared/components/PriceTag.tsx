@@ -1,7 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { commonCopy } from '@/shared/copy';
-import { colors, fontFamily } from '@/shared/theme';
+import { fontFamily, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { formatNumber } from '@/shared/utils';
 
 import { Text } from './Text';
@@ -26,6 +26,7 @@ export function PriceTag({
   size = 'md',
   style,
 }: PriceTagProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   if (amount <= 0) {
     return (
       <Text variant="label" color={colors.successStrong} style={style}>
@@ -57,17 +58,18 @@ export function PriceTag({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 4,
-  },
-  amount: {
-    color: colors.navy,
-    fontFamily: fontFamily.bold,
-  },
-  currency: {
-    color: colors.textMuted,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: 4,
+    },
+    amount: {
+      color: colors.text,
+      fontFamily: fontFamily.bold,
+    },
+    currency: {
+      color: colors.textMuted,
+    },
+  })

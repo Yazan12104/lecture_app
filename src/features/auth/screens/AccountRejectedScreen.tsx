@@ -11,7 +11,7 @@ import {
   Text,
 } from '@/shared/components';
 import { acknowledgeRejection } from '@/shared/store/rejection';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useTheme, useThemeColors } from '@/shared/theme';
 
 import { authCopy } from '../copy';
 
@@ -23,6 +23,8 @@ import { authCopy } from '../copy';
 export function AccountRejectedScreen({
   navigation,
 }: AuthStackScreenProps<'AccountRejected'>) {
+  const colors = useThemeColors();
+  const { mode } = useTheme();
   const copy = authCopy.rejected;
 
   // Leaving this screen by any route (the button, Android back, a reset)
@@ -43,8 +45,11 @@ export function AccountRejectedScreen({
 
   return (
     <Screen center padded>
-      {/* A light screen with no header: the one place the app needs dark icons. */}
-      <FocusedStatusBar barStyle="dark-content" />
+      {/* A headerless screen: the app default (white icons) only fits the navy
+          screens, so this one picks icons that match its background. */}
+      <FocusedStatusBar
+        barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+      />
       <Card style={styles.card}>
         <View style={styles.icon}>
           <IconChip icon="close-circle-outline" tone="danger" size={64} />

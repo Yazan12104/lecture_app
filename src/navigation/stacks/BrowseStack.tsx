@@ -5,13 +5,14 @@ import {
   SubjectsListScreen,
   YearsScreen,
 } from '@/features/catalog';
-import { colors } from '@/shared/theme';
+import { useThemeColors } from '@/shared/theme';
 
 import type { BrowseStackParamList } from '../types';
 
 const Stack = createNativeStackNavigator<BrowseStackParamList>();
 
 export function BrowseStack() {
+  const colors = useThemeColors();
   return (
     <Stack.Navigator
       screenOptions={{

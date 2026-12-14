@@ -23,7 +23,7 @@ import {
   StickyFooter,
   Text,
 } from '@/shared/components';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import type {
   QuizContentType,
   QuizQuestion,
@@ -43,6 +43,7 @@ type QuizScreenProps = {
 };
 
 export function QuizScreen({ contentId, type, title }: QuizScreenProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { data, isPending, isError, isOfflineCopy, refetch } = useQuiz(
@@ -237,6 +238,7 @@ function QuestionCard({
   selected,
   onSelect,
 }: QuestionCardProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const answered = selected !== undefined;
   const isCorrect = answered && selected === question.right_answer;
 
@@ -381,6 +383,7 @@ function QuizResult({
   onRetry,
   onBack,
 }: QuizResultProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const total = questions.length;
   const answered = Math.min(Object.keys(answers).length, total);
   const correct = questions.reduce(
@@ -533,6 +536,7 @@ type ResultStatProps = {
 };
 
 function ResultStat({ value, label, color, background }: ResultStatProps) {
+  const { styles } = useThemedStyles(createStyles);
   return (
     <View style={[styles.stat, { backgroundColor: background }]}>
       <Text variant="headline" align="center" color={color}>
@@ -545,153 +549,154 @@ function ResultStat({ value, label, color, background }: ResultStatProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: gutter,
-    paddingBottom: 132,
-    gap: spacing.md,
-  },
-  progressCard: {
-    gap: spacing.sm,
-  },
-  progressTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  questionCard: {
-    gap: spacing.md,
-  },
-  questionTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  questionNumber: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
-  },
-  questionText: {
-    lineHeight: 30,
-  },
-  options: {
-    gap: spacing.sm,
-  },
-  option: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  optionPressed: {
-    backgroundColor: colors.primarySoft,
-  },
-  optionCorrect: {
-    borderColor: colors.success,
-    backgroundColor: colors.successSoft,
-  },
-  optionWrong: {
-    borderColor: colors.danger,
-    backgroundColor: colors.dangerSoft,
-  },
-  optionDimmed: {
-    borderColor: colors.transparent,
-    backgroundColor: colors.surfaceMuted,
-  },
-  optionLetter: {
-    width: 28,
-    height: 28,
-    borderRadius: radii.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
-  },
-  letterCorrect: {
-    backgroundColor: colors.success,
-  },
-  letterWrong: {
-    backgroundColor: colors.danger,
-  },
-  optionText: {
-    flex: 1,
-  },
-  hint: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radii.md,
-    backgroundColor: colors.warningSoft,
-  },
-  hintBody: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  pager: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  pagerButton: {
-    flex: 1,
-  },
-  pageLabel: {
-    flexShrink: 0,
-  },
-  resultContent: {
-    padding: gutter,
-    paddingBottom: spacing.xxxl,
-    gap: spacing.md,
-  },
-  scoreCard: {
-    gap: spacing.sm,
-    paddingVertical: spacing.xl,
-  },
-  stats: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  stat: {
-    flex: 1,
-    alignItems: 'center',
-    gap: spacing.xxs,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.lg,
-  },
-  perfect: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  reviewQuestion: {
-    marginTop: spacing.xxs,
-    marginBottom: spacing.sm,
-  },
-  reviewRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingVertical: spacing.xxs,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    centered: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    scroll: {
+      flex: 1,
+    },
+    scrollContent: {
+      padding: gutter,
+      paddingBottom: 132,
+      gap: spacing.md,
+    },
+    progressCard: {
+      gap: spacing.sm,
+    },
+    progressTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    questionCard: {
+      gap: spacing.md,
+    },
+    questionTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    questionNumber: {
+      width: 36,
+      height: 36,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
+    },
+    questionText: {
+      lineHeight: 30,
+    },
+    options: {
+      gap: spacing.sm,
+    },
+    option: {
+      minHeight: 52,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    optionPressed: {
+      backgroundColor: colors.primarySoft,
+    },
+    optionCorrect: {
+      borderColor: colors.success,
+      backgroundColor: colors.successSoft,
+    },
+    optionWrong: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerSoft,
+    },
+    optionDimmed: {
+      borderColor: colors.transparent,
+      backgroundColor: colors.surfaceMuted,
+    },
+    optionLetter: {
+      width: 28,
+      height: 28,
+      borderRadius: radii.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
+    },
+    letterCorrect: {
+      backgroundColor: colors.success,
+    },
+    letterWrong: {
+      backgroundColor: colors.danger,
+    },
+    optionText: {
+      flex: 1,
+    },
+    hint: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radii.md,
+      backgroundColor: colors.warningSoft,
+    },
+    hintBody: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    pager: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    pagerButton: {
+      flex: 1,
+    },
+    pageLabel: {
+      flexShrink: 0,
+    },
+    resultContent: {
+      padding: gutter,
+      paddingBottom: spacing.xxxl,
+      gap: spacing.md,
+    },
+    scoreCard: {
+      gap: spacing.sm,
+      paddingVertical: spacing.xl,
+    },
+    stats: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    stat: {
+      flex: 1,
+      alignItems: 'center',
+      gap: spacing.xxs,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.sm,
+      borderRadius: radii.lg,
+    },
+    perfect: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    reviewQuestion: {
+      marginTop: spacing.xxs,
+      marginBottom: spacing.sm,
+    },
+    reviewRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+      paddingVertical: spacing.xxs,
+    },
+  })

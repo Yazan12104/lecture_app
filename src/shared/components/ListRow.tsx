@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, spacing, touchTarget } from '@/shared/theme';
+import { spacing, touchTarget, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { Text } from './Text';
@@ -38,6 +38,7 @@ export function ListRow({
   accessibilityLabel,
   style,
 }: ListRowProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const body = (
     <>
       {leading}
@@ -89,25 +90,26 @@ export function ListRow({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: touchTarget + 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.md + 2,
-    backgroundColor: colors.surface,
-  },
-  divider: {
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  texts: {
-    flex: 1,
-    gap: 2,
-  },
-  pressed: {
-    backgroundColor: colors.surfaceMuted,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      minHeight: touchTarget + 4,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingVertical: 10,
+      paddingHorizontal: spacing.md + 2,
+      backgroundColor: colors.surface,
+    },
+    divider: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    texts: {
+      flex: 1,
+      gap: 2,
+    },
+    pressed: {
+      backgroundColor: colors.surfaceMuted,
+    },
+  })

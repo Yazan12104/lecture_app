@@ -15,7 +15,7 @@ import {
   clearSession,
   useSession,
 } from '@/shared/store/session';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useThemeColors } from '@/shared/theme';
 
 import { fetchCurrentUser } from '../api';
 import { authCopy } from '../copy';
@@ -28,6 +28,7 @@ const POLL_INTERVAL_MS = 15_000;
  * (see `@/shared/verification`). Kept only until it is safe to delete.
  */
 export function PendingApprovalScreen() {
+  const colors = useThemeColors();
   const session = useSession();
   const notified = useRef(false);
 

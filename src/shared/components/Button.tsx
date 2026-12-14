@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, radii } from '@/shared/theme';
+import { radii, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { Text } from './Text';
 
@@ -39,32 +39,32 @@ type ButtonProps = {
   testID?: string;
 };
 
-const surface: Record<ButtonVariant, string> = {
+const surfaces = (colors: ThemeColors): Record<ButtonVariant, string> => ({
   primary: colors.primary,
   secondary: colors.primarySoft,
   ghost: colors.transparent,
   danger: colors.danger,
   dark: colors.navy,
   onDark: colors.transparent,
-};
+});
 
-const surfacePressed: Record<ButtonVariant, string> = {
+const pressedSurfaces = (colors: ThemeColors): Record<ButtonVariant, string> => ({
   primary: colors.primaryPressed,
   secondary: colors.primaryBorder,
   ghost: colors.primarySoft,
-  danger: colors.dangerStrong,
+  danger: colors.dangerPressed,
   dark: colors.navySoft,
   onDark: colors.onDarkSurfaceStrong,
-};
+});
 
-const foreground: Record<ButtonVariant, string> = {
+const foregrounds = (colors: ThemeColors): Record<ButtonVariant, string> => ({
   primary: colors.navy,
-  secondary: colors.navy,
-  ghost: colors.navy,
+  secondary: colors.text,
+  ghost: colors.text,
   danger: colors.textOnDark,
   dark: colors.textOnDark,
   onDark: colors.textOnDark,
-};
+});
 
 const heights: Record<ButtonSize, number> = {
   sm: 40,
@@ -98,8 +98,9 @@ export function Button({
   accessibilityHint,
   testID,
 }: ButtonProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const isDisabled = disabled || loading;
-  const fg = foreground[variant];
+  const fg = foregrounds(colors)[variant];
   const iconNode =
     icon && !loading ? (
       <Ionicons name={icon} size={iconSizes[size]} color={fg} />
@@ -120,7 +121,9 @@ export function Button({
         {
           minHeight: heights[size],
           paddingHorizontal: paddings[size],
-          backgroundColor: pressed ? surfacePressed[variant] : surface[variant],
+          backgroundColor: pressed
+            ? pressedSurfaces(colors)[variant]
+            : surfaces(colors)[variant],
         },
         variant === 'secondary' && styles.secondaryBorder,
         variant === 'onDark' && styles.onDarkBorder,
@@ -146,29 +149,30 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: radii.pill,
-  },
-  secondaryBorder: {
-    borderWidth: 1,
-    borderColor: colors.primaryBorder,
-  },
-  onDarkBorder: {
-    borderWidth: 1,
-    borderColor: colors.onDarkBorder,
-  },
-  fullWidth: {
-    alignSelf: 'stretch',
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  label: {
-    flexShrink: 1,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      borderRadius: radii.pill,
+    },
+    secondaryBorder: {
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+    },
+    onDarkBorder: {
+      borderWidth: 1,
+      borderColor: colors.onDarkBorder,
+    },
+    fullWidth: {
+      alignSelf: 'stretch',
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    label: {
+      flexShrink: 1,
+    },
+  })

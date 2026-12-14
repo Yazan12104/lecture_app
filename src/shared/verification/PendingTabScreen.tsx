@@ -14,7 +14,7 @@ import {
 } from '@/shared/components';
 import { tabTitles } from '@/shared/copy';
 import { useSession } from '@/shared/store/session';
-import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { useVerificationCheck } from './checkVerification';
 import { verificationCopy, type PendingVariant } from './copy';
@@ -32,6 +32,7 @@ type PendingTabScreenProps = {
  * tab takes its place.
  */
 export function PendingTabScreen({ variant }: PendingTabScreenProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const session = useSession();
   const { status, error, check } = useVerificationCheck();
   const explainer = verificationCopy.explainers[variant];
@@ -148,6 +149,7 @@ export function PendingTabScreen({ variant }: PendingTabScreenProps) {
 
 /** Mirrors the real Home layout: a "continue" card and a subjects grid. */
 function HomeSkeleton() {
+  const { styles } = useThemedStyles(createStyles);
   return (
     <View style={styles.homeSkeleton}>
       <Card>
@@ -177,61 +179,62 @@ function HomeSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xl,
-  },
-  body: {
-    direction: 'ltr',
-    padding: gutter,
-    gap: spacing.lg,
-  },
-  pendingCard: {
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  refresh: {
-    marginTop: spacing.md,
-  },
-  explainer: {
-    gap: spacing.sm,
-  },
-  explainerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-  },
-  explainerDivider: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  grow: {
-    flex: 1,
-  },
-  preview: {
-    opacity: 0.6,
-  },
-  homeSkeleton: {
-    gap: spacing.md,
-  },
-  skeletonRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  gapTop: {
-    marginTop: spacing.xs + 2,
-  },
-  grid: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  gridCell: {
-    flex: 1,
-    borderRadius: radii.lg,
-  },
-  gridCard: {
-    gap: spacing.sm,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xl,
+    },
+    body: {
+      direction: 'ltr',
+      padding: gutter,
+      gap: spacing.lg,
+    },
+    pendingCard: {
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    refresh: {
+      marginTop: spacing.md,
+    },
+    explainer: {
+      gap: spacing.sm,
+    },
+    explainerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      padding: spacing.md,
+    },
+    explainerDivider: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    grow: {
+      flex: 1,
+    },
+    preview: {
+      opacity: 0.6,
+    },
+    homeSkeleton: {
+      gap: spacing.md,
+    },
+    skeletonRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    gapTop: {
+      marginTop: spacing.xs + 2,
+    },
+    grid: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    gridCell: {
+      flex: 1,
+      borderRadius: radii.lg,
+    },
+    gridCard: {
+      gap: spacing.sm,
+    },
+  })

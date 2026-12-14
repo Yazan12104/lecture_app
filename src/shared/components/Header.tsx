@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { commonCopy } from "@/shared/copy";
-import { colors, gutter, spacing, type Banner } from "@/shared/theme";
+import { gutter, spacing, type Banner, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { directionalIcon } from "@/shared/utils";
 
 import { bannerHeaderHeight } from "./bannerLayout";
@@ -38,6 +38,7 @@ export function Header({
   banner,
   stretch = 1,
 }: HeaderProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const isNavy = tone === "navy";
@@ -105,53 +106,54 @@ export function Header({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    position: "relative",
-    overflow: "hidden",
-    direction: "ltr",
-    paddingHorizontal: gutter,
-    paddingBottom: spacing.lg,
-    borderBottomLeftRadius: 22,
-    borderBottomRightRadius: 22,
-  },
-  navy: {
-    backgroundColor: colors.navy,
-  },
-  surface: {
-    backgroundColor: colors.surface,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  bannered: {
-    // Extra height goes above the title, so the artwork shows and the text
-    // stays low and close to the content below.
-    justifyContent: "flex-end",
-  },
-  watermark: {
-    position: "absolute",
-    start: 0,
-    end: 0,
-    bottom: -44,
-    alignItems: "center",
-  },
-  rowReversed: {
-    // The header is always laid out left-to-right (see `base`), so this puts
-    // the texts and the bell on the left.
-    flexDirection: "row-reverse",
-  },
-  row: {
-    zIndex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  texts: {
-    flex: 1,
-    gap: 2,
-  },
-  children: {
-    zIndex: 1,
-    marginTop: spacing.md,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      position: "relative",
+      overflow: "hidden",
+      direction: "ltr",
+      paddingHorizontal: gutter,
+      paddingBottom: spacing.lg,
+      borderBottomLeftRadius: 22,
+      borderBottomRightRadius: 22,
+    },
+    navy: {
+      backgroundColor: colors.navy,
+    },
+    surface: {
+      backgroundColor: colors.surface,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    bannered: {
+      // Extra height goes above the title, so the artwork shows and the text
+      // stays low and close to the content below.
+      justifyContent: "flex-end",
+    },
+    watermark: {
+      position: "absolute",
+      start: 0,
+      end: 0,
+      bottom: -44,
+      alignItems: "center",
+    },
+    rowReversed: {
+      // The header is always laid out left-to-right (see `base`), so this puts
+      // the texts and the bell on the left.
+      flexDirection: "row-reverse",
+    },
+    row: {
+      zIndex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+    },
+    texts: {
+      flex: 1,
+      gap: 2,
+    },
+    children: {
+      zIndex: 1,
+      marginTop: spacing.md,
+    },
+  })

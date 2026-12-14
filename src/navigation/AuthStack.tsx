@@ -10,13 +10,14 @@ import {
 } from '@/features/auth';
 import { screenTitles } from '@/shared/copy';
 import { useIsRejected } from '@/shared/store/rejection';
-import { colors } from '@/shared/theme';
+import { useThemeColors } from '@/shared/theme';
 
 import type { AuthStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export function AuthStack() {
+  const colors = useThemeColors();
   // A rejected student is dropped here by the API client, and the stack must
   // open on the explanation instead of the welcome page. (The login screen
   // navigates there itself when it is already on screen.)

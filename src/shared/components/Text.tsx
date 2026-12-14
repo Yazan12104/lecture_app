@@ -3,6 +3,8 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 import {
   fontFamily,
   textStyles,
+  useThemeColors,
+  type ColorToken,
   type FontWeightToken,
   type TextVariant,
 } from '@/shared/theme';
@@ -23,6 +25,23 @@ const aligment = {
   end: 'left',
 } as const;
 
+/**
+ * Default ink per variant, resolved against the active palette. `color` or the
+ * `style` prop still override it where a screen needs a specific token.
+ */
+const defaultColor: Record<TextVariant, ColorToken> = {
+  display: 'text',
+  title: 'text',
+  headline: 'text',
+  subtitle: 'text',
+  body: 'text',
+  bodyStrong: 'text',
+  label: 'text',
+  button: 'textOnDark',
+  caption: 'textMuted',
+  tab: 'textMuted',
+};
+
 export function Text({
   variant = 'body',
   weight,
@@ -32,11 +51,14 @@ export function Text({
   maxFontSizeMultiplier = 1.4,
   ...rest
 }: TextProps) {
+  const colors = useThemeColors();
+
   return (
     <RNText
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       style={[
         textStyles[variant],
+        { color: colors[defaultColor[variant]] },
         weight ? { fontFamily: fontFamily[weight] } : null,
         color ? { color } : null,
         { textAlign: aligment[align], writingDirection: 'rtl' },

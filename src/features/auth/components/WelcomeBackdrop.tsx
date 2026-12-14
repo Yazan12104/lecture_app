@@ -2,11 +2,13 @@ import { useMemo } from 'react';
 import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import {
-  colors,
+  glowTones,
   lighten,
   radialGlow,
   verticalVignette,
   withAlpha,
+  useThemedStyles,
+  type ThemeColors,
 } from '@/shared/theme';
 
 import { foldPosition, perSlide, perSlideFocus } from '../loopMotion';
@@ -34,7 +36,7 @@ type Orb = {
 // swipe reshapes the light in the room.
 const ORBS: Orb[] = [
   {
-    color: colors.glowPeriwinkle,
+    color: glowTones.periwinkle,
     size: 440,
     path: [
       [0.84, 0.14, 1.05],
@@ -45,7 +47,7 @@ const ORBS: Orb[] = [
     ],
   },
   {
-    color: colors.glowAzure,
+    color: glowTones.azure,
     size: 350,
     path: [
       [0.1, 0.9, 1.0],
@@ -64,6 +66,7 @@ const ORBS: Orb[] = [
  * carousel's position on the native driver, so it tracks the finger.
  */
 export function WelcomeBackdrop({ position, tones }: WelcomeBackdropProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const { width, height } = useWindowDimensions();
   const count = tones.length;
 
@@ -160,17 +163,18 @@ export function WelcomeBackdrop({ position, tones }: WelcomeBackdropProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: colors.navyDeep,
-    overflow: 'hidden',
-  },
-  orb: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: colors.navyDeep,
+      overflow: 'hidden',
+    },
+    orb: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  })

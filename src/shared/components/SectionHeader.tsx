@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, spacing, touchTarget } from '@/shared/theme';
+import { spacing, touchTarget, useThemeColors } from '@/shared/theme';
 
 import { Text } from './Text';
 
@@ -17,6 +17,7 @@ export function SectionHeader({
   onAction,
   style,
 }: SectionHeaderProps) {
+  const colors = useThemeColors();
   return (
     <View style={[styles.base, style]}>
       <Text variant="headline" style={styles.title}>

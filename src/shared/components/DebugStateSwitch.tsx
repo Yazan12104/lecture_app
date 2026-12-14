@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { Chip } from './Chip';
 import { Text } from './Text';
@@ -33,6 +33,7 @@ export function DebugStateSwitch({
   states = allStates,
   style,
 }: DebugStateSwitchProps) {
+  const { styles } = useThemedStyles(createStyles);
   if (!__DEV__) return null;
 
   return (
@@ -52,18 +53,19 @@ export function DebugStateSwitch({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.primaryBorder,
-    backgroundColor: colors.primarySoft,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+      backgroundColor: colors.primarySoft,
+    },
+    chips: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+    },
+  })

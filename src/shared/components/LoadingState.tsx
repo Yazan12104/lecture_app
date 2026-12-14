@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 
 import { commonCopy } from '@/shared/copy';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useThemeColors } from '@/shared/theme';
 
 import { Text } from './Text';
 
@@ -20,6 +20,7 @@ export function LoadingState({
   label = commonCopy.states.loading,
   style,
 }: LoadingStateProps) {
+  const colors = useThemeColors();
   return (
     <View
       style={[styles.base, style]}

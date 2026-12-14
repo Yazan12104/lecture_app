@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import type { BrowseStackScreenProps } from '@/navigation/types';
 import { Card, Header, OfflineNotice, Screen, Text } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
-import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
@@ -12,6 +12,7 @@ import { catalogYears } from '../data/constants';
 import { useAllSubjects } from '../hooks';
 
 export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const { data: allSubjects, isError, isRefetching, refetch } =
     useAllSubjects();
 
@@ -70,7 +71,7 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
                   >
                     <Text
                       variant="display"
-                      color={current ? colors.primaryStrong : colors.navy}
+                      color={current ? colors.primaryStrong : colors.text}
                     >
                       {year.year}
                     </Text>
@@ -99,47 +100,48 @@ export function YearsScreen({ navigation }: BrowseStackScreenProps<'Years'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xl,
-  },
-  body: {
-    padding: gutter,
-  },
-  notice: {
-    marginBottom: spacing.md,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-  },
-  cardCell: {
-    width: '48%',
-  },
-  card: {
-    minHeight: 148,
-    justifyContent: 'space-between',
-  },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  number: {
-    width: 52,
-    height: 52,
-    borderRadius: radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  numberCurrent: {
-    backgroundColor: colors.surface,
-  },
-  numberDefault: {
-    backgroundColor: colors.primarySoft,
-  },
-  texts: {
-    gap: spacing.xxs,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xl,
+    },
+    body: {
+      padding: gutter,
+    },
+    notice: {
+      marginBottom: spacing.md,
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.md,
+    },
+    cardCell: {
+      width: '48%',
+    },
+    card: {
+      minHeight: 148,
+      justifyContent: 'space-between',
+    },
+    top: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+    },
+    number: {
+      width: 52,
+      height: 52,
+      borderRadius: radii.lg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    numberCurrent: {
+      backgroundColor: colors.surface,
+    },
+    numberDefault: {
+      backgroundColor: colors.primarySoft,
+    },
+    texts: {
+      gap: spacing.xxs,
+    },
+  })

@@ -17,7 +17,7 @@ import {
 } from '@/shared/components';
 import { useQuizProgressSummary } from '@/shared/store/quizStorage';
 import type { ContentSection } from '@/shared/types';
-import { colors, gutter, radii, spacing } from '@/shared/theme';
+import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import type { SubjectContent } from '../api';
@@ -31,7 +31,9 @@ type SectionVisual = {
   background: string;
 };
 
-const sectionVisuals: Record<ContentSection, SectionVisual> = {
+const sectionVisuals = (
+  colors: ThemeColors,
+): Record<ContentSection, SectionVisual> => ({
   emergency_plans: {
     icon: 'document-text-outline',
     color: colors.dangerStrong,
@@ -52,7 +54,7 @@ const sectionVisuals: Record<ContentSection, SectionVisual> = {
     color: colors.primaryStrong,
     background: colors.primarySoft,
   },
-};
+});
 
 const sectionOrder: ContentSection[] = [
   'emergency_plans',
@@ -111,6 +113,7 @@ export function SubjectDetailScreen({
   navigation,
   route,
 }: RootStackScreenProps<'SubjectDetail'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const { subjectId, title } = route.params;
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -258,7 +261,7 @@ export function SubjectDetailScreen({
               ) : content ? (
                 <View style={styles.grid}>
                   {sectionOrder.map((section) => {
-                    const visual = sectionVisuals[section];
+                    const visual = sectionVisuals(colors)[section];
 
                     return (
                       <Card
@@ -347,69 +350,70 @@ export function SubjectDetailScreen({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xxxl,
-  },
-  body: {
-    padding: gutter,
-    gap: spacing.lg,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  summaryIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-  },
-  grow: {
-    flex: 1,
-    gap: spacing.xxs,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-  },
-  sectionCell: {
-    width: '48%',
-  },
-  sectionCard: {
-    minHeight: 132,
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  sectionIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sectionTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  sectionTexts: {
-    gap: spacing.xxs,
-  },
-  sheetText: {
-    marginBottom: spacing.lg,
-  },
-  sheetPrice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.lg,
-  },
-  sheetActions: {
-    gap: spacing.sm,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xxxl,
+    },
+    body: {
+      padding: gutter,
+      gap: spacing.lg,
+    },
+    summaryRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    summaryIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+    },
+    grow: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    grid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.md,
+    },
+    sectionCell: {
+      width: '48%',
+    },
+    sectionCard: {
+      minHeight: 132,
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    sectionIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: radii.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    sectionTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    sectionTexts: {
+      gap: spacing.xxs,
+    },
+    sheetText: {
+      marginBottom: spacing.lg,
+    },
+    sheetPrice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: spacing.lg,
+    },
+    sheetActions: {
+      gap: spacing.sm,
+    },
+  })

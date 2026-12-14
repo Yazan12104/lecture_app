@@ -3,7 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { commonCopy } from '@/shared/copy';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { IconButton } from './IconButton';
 import { Text } from './Text';
@@ -23,6 +23,7 @@ export function BottomSheet({
   children,
   dismissable = true,
 }: BottomSheetProps) {
+  const { styles } = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
 
   return (
@@ -74,38 +75,39 @@ export function BottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    flex: 1,
-    backgroundColor: colors.overlay,
-  },
-  sheet: {
-    maxHeight: '88%',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.xxl,
-    borderTopRightRadius: radii.xxl,
-    paddingTop: spacing.sm,
-    paddingHorizontal: spacing.xl,
-  },
-  handle: {
-    alignSelf: 'center',
-    width: 44,
-    height: 5,
-    borderRadius: radii.pill,
-    backgroundColor: colors.border,
-    marginBottom: spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  title: {
-    flex: 1,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      justifyContent: 'flex-end',
+    },
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.overlay,
+    },
+    sheet: {
+      maxHeight: '88%',
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: radii.xxl,
+      borderTopRightRadius: radii.xxl,
+      paddingTop: spacing.sm,
+      paddingHorizontal: spacing.xl,
+    },
+    handle: {
+      alignSelf: 'center',
+      width: 44,
+      height: 5,
+      borderRadius: radii.pill,
+      backgroundColor: colors.border,
+      marginBottom: spacing.md,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    title: {
+      flex: 1,
+    },
+  })

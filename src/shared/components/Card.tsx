@@ -7,7 +7,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, radii, shadows, spacing } from '@/shared/theme';
+import { radii, shadows, spacing, useThemeColors, type ThemeColors } from '@/shared/theme';
 
 export type CardTone = 'surface' | 'muted' | 'navy' | 'primarySoft';
 
@@ -22,7 +22,7 @@ type CardProps = {
   contentStyle?: StyleProp<ViewStyle>;
 };
 
-const tones: Record<CardTone, ViewStyle> = {
+const cardTones = (colors: ThemeColors): Record<CardTone, ViewStyle> => ({
   surface: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -39,7 +39,7 @@ const tones: Record<CardTone, ViewStyle> = {
     backgroundColor: colors.primarySoft,
     borderColor: colors.primaryBorder,
   },
-};
+});
 
 export function Card({
   children,
@@ -50,9 +50,10 @@ export function Card({
   style,
   contentStyle,
 }: CardProps) {
+  const colors = useThemeColors();
   const cardStyle = [
     styles.base,
-    tones[tone],
+    cardTones(colors)[tone],
     padded && styles.padded,
     tone === 'surface' && shadows.sm,
   ];

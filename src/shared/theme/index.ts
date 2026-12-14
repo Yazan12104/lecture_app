@@ -1,5 +1,12 @@
 export { banners, type Banner, type BannerKey } from './banners';
-export { colors, type ColorToken } from './colors';
+export { ThemeProvider, useTheme, useThemeColors, useThemedStyles, type ThemeMode } from './ThemeProvider';
+export {
+  darkColors,
+  glowTones,
+  lightColors,
+  type ColorToken,
+  type ThemeColors,
+} from './colors';
 export {
   lighten,
   radialGlow,

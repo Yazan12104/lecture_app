@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { Button, Card, PriceTag, Screen, Text } from '@/shared/components';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useThemeColors } from '@/shared/theme';
 import { usePaymentConfig } from '../hooks';
 
 export function UnlockSubjectScreen({ navigation, route }: RootStackScreenProps<'UnlockSubject'>) {
+  const colors = useThemeColors();
   const { tableName, itemId, title, price } = route.params;
   const currency = usePaymentConfig().data?.currency;
   const isPackage = tableName === 'packages';

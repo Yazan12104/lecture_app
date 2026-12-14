@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { Text } from './Text';
 
@@ -20,6 +20,7 @@ export function SearchBar({
   onPress,
   accessibilityLabel,
 }: SearchBarProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,28 +39,29 @@ export function SearchBar({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: 46,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingHorizontal: spacing.md + 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-  },
-  label: {
-    flex: 1,
-  },
-  tune: {
-    width: 30,
-    height: 30,
-    borderRadius: radii.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
-  },
-  pressed: {
-    opacity: 0.9,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      minHeight: 46,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm + 2,
+      paddingHorizontal: spacing.md + 2,
+      borderRadius: radii.pill,
+      backgroundColor: colors.surface,
+    },
+    label: {
+      flex: 1,
+    },
+    tune: {
+      width: 30,
+      height: 30,
+      borderRadius: radii.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primarySoft,
+    },
+    pressed: {
+      opacity: 0.9,
+    },
+  })

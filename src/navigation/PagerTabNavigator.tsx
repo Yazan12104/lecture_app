@@ -25,7 +25,7 @@ import { Animated, Keyboard, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors } from '@/shared/theme';
+import { useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { sceneStyleFor, useTabPagerContext } from './tabPager';
 
@@ -57,6 +57,7 @@ type ViewProps = {
  * `freezeOnBlur`, tab bar positions other than bottom.
  */
 function PagerTabView({ state, navigation, descriptors }: ViewProps) {
+  const { styles } = useThemedStyles(createStyles);
   const pager = useTabPagerContext();
   const insets = useSafeAreaInsets();
   const activeIndex = state.index;
@@ -257,16 +258,17 @@ export function createPagerTabNavigator<
   return createNavigatorFactory(PagerTabNavigator)(config);
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scenes: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  scene: {
-    backgroundColor: colors.background,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scenes: {
+      flex: 1,
+      overflow: 'hidden',
+    },
+    scene: {
+      backgroundColor: colors.background,
+    },
+  })

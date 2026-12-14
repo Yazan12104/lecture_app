@@ -7,7 +7,7 @@ import type { AuthStackScreenProps } from '@/navigation/types';
 import { Button, Text, TextField } from '@/shared/components';
 import { useLiveForm } from '@/shared/hooks';
 import { setSession } from '@/shared/store/session';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { loginStudent, registerStudent, type UniversityCard } from '../api';
 import { AuthForm } from '../components/AuthForm';
@@ -53,6 +53,7 @@ const initialValues: RegisterFormValues = {
 };
 
 export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const queryClient = useQueryClient();
   const form = useLiveForm(registerSchema, initialValues);
   const { values } = form;
@@ -296,21 +297,22 @@ export function RegisterScreen({ navigation }: AuthStackScreenProps<'Register'>)
   );
 }
 
-const styles = StyleSheet.create({
-  line: { alignItems: 'center', gap: spacing.xs },
-  passwordRequired: {
-    marginTop: spacing.xs + 2,
-  },
-  cardField: {
-    gap: spacing.sm,
-  },
-  preview: {
-    gap: spacing.xs,
-  },
-  previewImage: {
-    width: '100%',
-    height: 150,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surfaceMuted,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    line: { alignItems: 'center', gap: spacing.xs },
+    passwordRequired: {
+      marginTop: spacing.xs + 2,
+    },
+    cardField: {
+      gap: spacing.sm,
+    },
+    preview: {
+      gap: spacing.xs,
+    },
+    previewImage: {
+      width: '100%',
+      height: 150,
+      borderRadius: radii.lg,
+      backgroundColor: colors.surfaceMuted,
+    },
+  })

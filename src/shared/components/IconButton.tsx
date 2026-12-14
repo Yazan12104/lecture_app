@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radii, touchTarget } from '@/shared/theme';
+import { radii, touchTarget, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import type { IoniconName } from './Button';
 
@@ -17,19 +17,19 @@ type IconButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const backgrounds: Record<IconButtonTone, string> = {
+const backgrounds = (colors: ThemeColors): Record<IconButtonTone, string> => ({
   ghost: colors.transparent,
   surface: colors.surface,
   navy: colors.navy,
   onDark: colors.onDarkSurfaceStrong,
-};
+});
 
-const foregrounds: Record<IconButtonTone, string> = {
+const foregrounds = (colors: ThemeColors): Record<IconButtonTone, string> => ({
   ghost: colors.text,
-  surface: colors.navy,
+  surface: colors.text,
   navy: colors.textOnDark,
   onDark: colors.textOnDark,
-};
+});
 
 export function IconButton({
   icon,
@@ -40,6 +40,7 @@ export function IconButton({
   disabled = false,
   style,
 }: IconButtonProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -53,7 +54,7 @@ export function IconButton({
         {
           width: size,
           height: size,
-          backgroundColor: backgrounds[tone],
+          backgroundColor: backgrounds(colors)[tone],
         },
         tone === 'surface' && styles.bordered,
         pressed && styles.pressed,
@@ -64,26 +65,27 @@ export function IconButton({
       <Ionicons
         name={icon}
         size={Math.round(size * 0.5)}
-        color={foregrounds[tone]}
+        color={foregrounds(colors)[tone]}
       />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.circle,
-  },
-  bordered: {
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  disabled: {
-    opacity: 0.4,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radii.circle,
+    },
+    bordered: {
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+    disabled: {
+      opacity: 0.4,
+    },
+  })

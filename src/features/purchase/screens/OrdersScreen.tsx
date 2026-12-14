@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from "react-native";
 
-import type { OrdersStackScreenProps } from '@/navigation/types';
+import type { OrdersStackScreenProps } from "@/navigation/types";
 import {
   Badge,
   Card,
@@ -11,22 +11,22 @@ import {
   OfflineNotice,
   Screen,
   Text,
-} from '@/shared/components';
-import { NotificationBell } from '@/shared/notifications';
-import { banners, gutter, spacing } from '@/shared/theme';
-import { apiErrorCopy } from '@/shared/utils';
+} from "@/shared/components";
+import { NotificationBell } from "@/shared/notifications";
+import { banners, gutter, spacing } from "@/shared/theme";
+import { apiErrorCopy } from "@/shared/utils";
 
-import { purchaseCopy } from '../copy';
-import { useMyPayments } from '../hooks';
+import { purchaseCopy } from "../copy";
+import { useMyPayments } from "../hooks";
 
-export function OrdersScreen({ navigation }: OrdersStackScreenProps<'Orders'>) {
+export function OrdersScreen({ navigation }: OrdersStackScreenProps<"Orders">) {
   const query = useMyPayments();
   const payments = query.data ?? [];
 
   return (
     <Screen
       scroll
-      edges={['bottom']}
+      edges={["bottom"]}
       contentStyle={styles.screen}
       refreshing={query.isRefetching}
       onRefresh={() => void query.refetch()}
@@ -37,7 +37,7 @@ export function OrdersScreen({ navigation }: OrdersStackScreenProps<'Orders'>) {
         subtitle={purchaseCopy.orders.subtitle}
         right={
           <NotificationBell
-            onPress={() => navigation.navigate('Notifications')}
+            onPress={() => navigation.navigate("Notifications")}
           />
         }
       />
@@ -67,29 +67,29 @@ export function OrdersScreen({ navigation }: OrdersStackScreenProps<'Orders'>) {
                     navigation
                       .getParent()
                       ?.getParent()
-                      ?.navigate('OrderDetail', { paymentId: payment.id })
+                      ?.navigate("OrderDetail", { paymentId: payment.id })
                   }
                 >
                   <View style={styles.card}>
                     <Text variant="bodyStrong">
-                      {payment.table_name === 'packages'
-                        ? 'باقة تعليمية'
-                        : 'محتوى تعليمي'}
+                      {payment.table_name === "packages"
+                        ? "باقة تعليمية"
+                        : "محتوى تعليمي"}
                     </Text>
                     <Badge
                       label={
-                        payment.status === 'pending'
-                          ? 'قيد المراجعة'
-                          : payment.status === 'verified'
-                            ? 'تمت الموافقة'
-                            : 'مرفوض'
+                        payment.status === "pending"
+                          ? "قيد المراجعة"
+                          : payment.status === "verified"
+                            ? "تمت_الموافقة"
+                            : "مرفوض"
                       }
                       tone={
-                        payment.status === 'pending'
-                          ? 'warning'
-                          : payment.status === 'verified'
-                            ? 'success'
-                            : 'danger'
+                        payment.status === "pending"
+                          ? "warning"
+                          : payment.status === "verified"
+                            ? "success"
+                            : "danger"
                       }
                     />
                     <Text variant="caption">{payment.created_at}</Text>

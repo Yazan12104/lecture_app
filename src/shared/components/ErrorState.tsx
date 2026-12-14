@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { commonCopy } from '@/shared/copy';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { Button } from './Button';
 import { Text } from './Text';
@@ -22,6 +22,7 @@ export function ErrorState({
   onRetry,
   style,
 }: ErrorStateProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   return (
     <View style={[styles.base, style]} accessibilityLiveRegion="polite">
       <View style={styles.iconWrap}>
@@ -47,24 +48,25 @@ export function ErrorState({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xxxl,
-    paddingHorizontal: spacing.xxl,
-  },
-  iconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.dangerSoft,
-    marginBottom: spacing.xs,
-  },
-  action: {
-    marginTop: spacing.sm,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    base: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      paddingVertical: spacing.xxxl,
+      paddingHorizontal: spacing.xxl,
+    },
+    iconWrap: {
+      width: 64,
+      height: 64,
+      borderRadius: radii.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.dangerSoft,
+      marginBottom: spacing.xs,
+    },
+    action: {
+      marginTop: spacing.sm,
+    },
+  })

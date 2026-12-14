@@ -6,7 +6,7 @@ import type { AuthStackScreenProps } from '@/navigation/types';
 import { ApiError } from '@/shared/api';
 import { Button, Text, TextField } from '@/shared/components';
 import { setSession } from '@/shared/store/session';
-import { colors, spacing } from '@/shared/theme';
+import { spacing, useThemeColors } from '@/shared/theme';
 
 import { loginStudent } from '../api';
 import { AuthForm } from '../components/AuthForm';
@@ -14,6 +14,7 @@ import { authCopy } from '../copy';
 import { authErrorMessage } from '../errors';
 
 export function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
+  const colors = useThemeColors();
   const queryClient = useQueryClient();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');

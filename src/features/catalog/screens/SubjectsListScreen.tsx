@@ -15,7 +15,7 @@ import {
   Text,
   TextField,
 } from '@/shared/components';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { gutter, spacing, useThemeColors } from '@/shared/theme';
 import { apiErrorCopy, directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
@@ -26,6 +26,7 @@ export function SubjectsListScreen({
   navigation,
   route,
 }: BrowseStackScreenProps<'SubjectsList'>) {
+  const colors = useThemeColors();
   const { year, half, semesterLabel } = route.params;
   const [query, setQuery] = useState('');
   const {

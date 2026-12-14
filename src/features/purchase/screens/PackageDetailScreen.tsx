@@ -22,7 +22,7 @@ import {
   type IoniconName,
 } from '@/shared/components';
 import { commonCopy } from '@/shared/copy';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { gutter, spacing, useThemeColors } from '@/shared/theme';
 import { apiErrorCopy, directionalIcon, formatNumber } from '@/shared/utils';
 
 import type { PackageContentTable, PackageItem } from '../api';
@@ -73,6 +73,7 @@ export function PackageDetailScreen({
   navigation,
   route,
 }: RootStackScreenProps<'PackageDetail'>) {
+  const colors = useThemeColors();
   const { packageId, title } = route.params;
   const query = usePackage(packageId);
   const paymentsQuery = useMyPayments();

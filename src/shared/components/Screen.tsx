@@ -12,7 +12,7 @@ import {
   KeyboardScrollProvider,
   useKeyboardAwareScroll,
 } from '@/shared/hooks';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { gutter, spacing, useThemeColors } from '@/shared/theme';
 
 type Edge = 'top' | 'bottom';
 
@@ -40,6 +40,7 @@ export function Screen({
   contentStyle,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   // Scrolling screens keep the focused input above the on-screen keyboard.
   const { scrollRef, onScroll, keyboardHeight, context } =
     useKeyboardAwareScroll(scroll);

@@ -14,11 +14,12 @@ import {
 } from '@/shared/components';
 import { NotificationBell } from '@/shared/notifications';
 import { useSession } from '@/shared/store/session';
-import { banners, colors, gutter, radii, spacing } from '@/shared/theme';
+import { banners, gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { profileCopy } from '../copy';
 
 export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const session = useSession();
   const root = navigation.getParent()?.getParent();
@@ -116,58 +117,59 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    paddingBottom: spacing.xxl,
-  },
-  hero: {
-    position: 'relative',
-    overflow: 'hidden',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: gutter,
-    paddingBottom: spacing.xxxl,
-    backgroundColor: colors.navy,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-  },
-  heroBell: {
-    position: 'absolute',
-    right: gutter,
-  },
-  avatarRing: {
-    width: 96,
-    height: 96,
-    marginBottom: spacing.sm,
-    borderRadius: radii.circle,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.onDarkBorder,
-    backgroundColor: colors.onDarkSurface,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  dot: {
-    width: 3,
-    height: 3,
-    borderRadius: radii.circle,
-    backgroundColor: colors.textOnDarkMuted,
-  },
-  body: {
-    padding: gutter,
-    gap: spacing.sm,
-  },
-  menu: {
-    overflow: 'hidden',
-    marginBottom: spacing.md,
-  },
-  logout: {
-    overflow: 'hidden',
-    marginTop: spacing.md,
-    borderColor: colors.dangerSoft,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    screen: {
+      paddingBottom: spacing.xxl,
+    },
+    hero: {
+      position: 'relative',
+      overflow: 'hidden',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingHorizontal: gutter,
+      paddingBottom: spacing.xxxl,
+      backgroundColor: colors.navy,
+      borderBottomLeftRadius: 28,
+      borderBottomRightRadius: 28,
+    },
+    heroBell: {
+      position: 'absolute',
+      right: gutter,
+    },
+    avatarRing: {
+      width: 96,
+      height: 96,
+      marginBottom: spacing.sm,
+      borderRadius: radii.circle,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: colors.onDarkBorder,
+      backgroundColor: colors.onDarkSurface,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    dot: {
+      width: 3,
+      height: 3,
+      borderRadius: radii.circle,
+      backgroundColor: colors.textOnDarkMuted,
+    },
+    body: {
+      padding: gutter,
+      gap: spacing.sm,
+    },
+    menu: {
+      overflow: 'hidden',
+      marginBottom: spacing.md,
+    },
+    logout: {
+      overflow: 'hidden',
+      marginTop: spacing.md,
+      borderColor: colors.dangerSoft,
+    },
+  })

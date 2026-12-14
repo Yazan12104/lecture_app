@@ -26,7 +26,7 @@ import {
 import { StatusBarScrim } from '@/shared/components';
 import { screenTitles } from '@/shared/copy';
 import { useSession, useSessionHydrated } from '@/shared/store/session';
-import { colors } from '@/shared/theme';
+import { useTheme } from '@/shared/theme';
 
 import { AuthStack } from './AuthStack';
 import { ContentViewerRoute } from './ContentViewerRoute';
@@ -39,12 +39,17 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export function RootNavigator() {
   const session = useSession();
   const hydrated = useSessionHydrated();
+  const { mode, colors } = useTheme();
 
   if (!hydrated) {
     return (
-      <View style={styles.loading}>
+      <View
+        style={[styles.loading, { backgroundColor: colors.background }]}
+      >
         {/* RN 0.88 is edge-to-edge, so the bar is transparent; the screen background shows through. */}
-        <StatusBar barStyle="dark-content" />
+        <StatusBar
+          barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+        />
         <ActivityIndicator color={colors.primary} />
       </View>
     );
@@ -192,6 +197,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
   },
 });

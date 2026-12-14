@@ -1,13 +1,14 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { OrdersScreen } from '@/features/purchase';
-import { colors } from '@/shared/theme';
+import { useThemeColors } from '@/shared/theme';
 
 import type { OrdersStackParamList } from '../types';
 
 const Stack = createNativeStackNavigator<OrdersStackParamList>();
 
 export function OrdersStack() {
+  const colors = useThemeColors();
   return (
     <Stack.Navigator
       screenOptions={{

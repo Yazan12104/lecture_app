@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Screen, Text } from '@/shared/components';
 import { commonCopy } from '@/shared/copy';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { gutter, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { authCopy } from '../copy';
 import { BrandMark } from './BrandMark';
@@ -11,6 +11,7 @@ import { BrandMark } from './BrandMark';
 type AuthFormProps = { title: string; body: string; children: ReactNode };
 
 export function AuthForm({ title, body, children }: AuthFormProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   return (
     <Screen scroll contentStyle={styles.content}>
       <View style={styles.hero}>
@@ -36,39 +37,40 @@ export function AuthForm({ title, body, children }: AuthFormProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    paddingBottom: spacing.xxxl,
-  },
-  hero: {
-    backgroundColor: colors.navy,
-    paddingHorizontal: gutter,
-    paddingTop: spacing.xxl,
-    paddingBottom: spacing.giant,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-  },
-  heroInner: {
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    gap: spacing.sm,
-  },
-  brandRow: {
-    direction: 'rtl',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.xs,
-  },
-  cardWrap: {
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    paddingHorizontal: gutter,
-    marginTop: -spacing.xxl,
-  },
-  card: {
-    gap: spacing.lg,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    content: {
+      paddingBottom: spacing.xxxl,
+    },
+    hero: {
+      backgroundColor: colors.navy,
+      paddingHorizontal: gutter,
+      paddingTop: spacing.xxl,
+      paddingBottom: spacing.giant,
+      borderBottomLeftRadius: 32,
+      borderBottomRightRadius: 32,
+    },
+    heroInner: {
+      width: '100%',
+      maxWidth: 560,
+      alignSelf: 'center',
+      gap: spacing.sm,
+    },
+    brandRow: {
+      direction: 'rtl',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      marginBottom: spacing.xs,
+    },
+    cardWrap: {
+      width: '100%',
+      maxWidth: 560,
+      alignSelf: 'center',
+      paddingHorizontal: gutter,
+      marginTop: -spacing.xxl,
+    },
+    card: {
+      gap: spacing.lg,
+    },
+  })

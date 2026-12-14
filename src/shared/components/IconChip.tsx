@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from '@/shared/theme';
+import { useThemeColors, type ThemeColors } from '@/shared/theme';
 
 import type { IoniconName } from './Button';
 
@@ -21,7 +21,9 @@ type IconChipProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const tones: Record<IconChipTone, { background: string; foreground: string }> = {
+const tones = (
+  colors: ThemeColors,
+): Record<IconChipTone, { background: string; foreground: string }> => ({
   primary: { background: colors.primarySoft, foreground: colors.primaryStrong },
   mint: { background: colors.accentMintSoft, foreground: colors.accentMint },
   sky: { background: colors.accentSkySoft, foreground: colors.accentSky },
@@ -29,7 +31,7 @@ const tones: Record<IconChipTone, { background: string; foreground: string }> = 
   success: { background: colors.successSoft, foreground: colors.successStrong },
   warning: { background: colors.warningSoft, foreground: colors.warningStrong },
   danger: { background: colors.dangerSoft, foreground: colors.dangerStrong },
-};
+});
 
 /** Rounded icon tile used by subject rows, section grids and menu rows. */
 export function IconChip({
@@ -38,7 +40,8 @@ export function IconChip({
   size = 40,
   style,
 }: IconChipProps) {
-  const palette = tones[tone];
+  const colors = useThemeColors();
+  const palette = tones(colors)[tone];
 
   return (
     <View

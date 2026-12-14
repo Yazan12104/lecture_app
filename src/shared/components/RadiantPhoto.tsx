@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors, sunHaze } from '@/shared/theme';
+import { sunHaze, useThemeColors } from '@/shared/theme';
 
 type RadiantPhotoProps = {
   /** Square image whose edges already fade to transparent (see scripts/make_radial_photos.py). */
@@ -36,13 +36,18 @@ type RadiantPhotoProps = {
 export function RadiantPhoto({
   source,
   size,
-  color = colors.primary,
+  color,
   intensity = 1,
   breathing = false,
   accessibilityLabel,
   style,
 }: RadiantPhotoProps) {
-  const haze = useMemo(() => sunHaze(color, size, intensity), [color, size, intensity]);
+  const colors = useThemeColors();
+  const tint = color ?? colors.primary;
+  const haze = useMemo(
+    () => sunHaze(tint, size, intensity),
+    [tint, size, intensity],
+  );
   const swell = useBreathing(breathing);
 
   return (

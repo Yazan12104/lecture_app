@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { BrowseStackScreenProps } from '@/navigation/types';
 import { Card, Header, IconChip, OfflineNotice, Screen, Text } from '@/shared/components';
-import { colors, gutter, spacing } from '@/shared/theme';
+import { gutter, spacing, useThemeColors } from '@/shared/theme';
 import { directionalIcon } from '@/shared/utils';
 
 import { catalogCopy } from '../copy';
@@ -14,6 +14,7 @@ export function SemestersScreen({
   navigation,
   route,
 }: BrowseStackScreenProps<'Semesters'>) {
+  const colors = useThemeColors();
   const { year, yearLabel } = route.params;
   const { data: allSubjects, isError, isRefetching, refetch } =
     useAllSubjects();

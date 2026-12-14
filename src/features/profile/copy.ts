@@ -16,4 +16,11 @@ export const profileCopy = {
   },
   signOut: 'تسجيل الخروج',
   signOutHint: 'يمكنك العودة في أي وقت',
+  settings: {
+    sectionAppearance: 'المظهر',
+    darkMode: 'الوضع الليلي',
+    darkModeHint: 'خلفيات داكنة وألوان مريحة للعين',
+    darkModeOn: 'مفعّل',
+    darkModeOff: 'معطّل',
+  },
 } as const;

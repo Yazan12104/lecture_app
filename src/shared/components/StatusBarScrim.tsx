@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, topFade } from '@/shared/theme';
+import { topFade, useThemeColors } from '@/shared/theme';
 
 /** How far the fade reaches below the status bar. */
 const FADE_BELOW_BAR = 18;
@@ -18,10 +18,11 @@ const PEAK_OPACITY = 0.55;
  * from screen readers.
  */
 export function StatusBarScrim() {
+  const colors = useThemeColors();
   const { top } = useSafeAreaInsets();
   const backgroundImage = useMemo(
     () => topFade(colors.navyDeep, PEAK_OPACITY),
-    [],
+    [colors.navyDeep],
   );
 
   return (

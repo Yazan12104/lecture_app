@@ -12,7 +12,7 @@ import {
 
 import { commonCopy } from "@/shared/copy";
 import { useKeyboardScrollOnFocus } from "@/shared/hooks";
-import { colors, fontFamily, radii, spacing } from "@/shared/theme";
+import { fontFamily, radii, spacing, useTheme, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import type { IoniconName } from "./Button";
 import { Text } from "./Text";
@@ -78,6 +78,8 @@ export function TextField({
   style,
   testID,
 }: TextFieldProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
+  const { mode } = useTheme();
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const isSecret = secureTextEntry && !revealed;
@@ -120,6 +122,7 @@ export function TextField({
           onSubmitEditing={onSubmitEditing}
           placeholder={placeholder}
           placeholderTextColor={colors.textSubtle}
+          keyboardAppearance={mode}
           secureTextEntry={isSecret}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -182,55 +185,56 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
-  label: {
-    marginBottom: spacing.sm,
-  },
-  field: {
-    minHeight: 46,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 12,
-  },
-  fieldMultiline: {
-    minHeight: 108,
-    alignItems: "flex-start",
-    paddingTop: 10,
-  },
-  fieldSuccess: {
-    borderColor: colors.success,
-  },
-  fieldFocused: {
-    borderColor: colors.primary,
-  },
-  fieldError: {
-    borderColor: colors.danger,
-    backgroundColor: colors.dangerSoft,
-  },
-  fieldDisabled: {
-    backgroundColor: colors.surfaceMuted,
-  },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    paddingVertical: 10,
-    fontFamily: fontFamily.regular,
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.text,
-    textAlign: "right",
-    writingDirection: "rtl",
-  },
-  inputMultiline: {
-    minHeight: 96,
-    textAlignVertical: "top",
-  },
-  helper: {
-    marginTop: spacing.xs + 2,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    label: {
+      marginBottom: spacing.sm,
+    },
+    field: {
+      minHeight: 46,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radii.md,
+      backgroundColor: colors.surface,
+      paddingHorizontal: 12,
+    },
+    fieldMultiline: {
+      minHeight: 108,
+      alignItems: "flex-start",
+      paddingTop: 10,
+    },
+    fieldSuccess: {
+      borderColor: colors.success,
+    },
+    fieldFocused: {
+      borderColor: colors.primary,
+    },
+    fieldError: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerSoft,
+    },
+    fieldDisabled: {
+      backgroundColor: colors.surfaceMuted,
+    },
+    input: {
+      flex: 1,
+      minWidth: 0,
+      paddingVertical: 10,
+      fontFamily: fontFamily.regular,
+      fontSize: 15,
+      lineHeight: 24,
+      color: colors.text,
+      textAlign: "right",
+      writingDirection: "rtl",
+    },
+    inputMultiline: {
+      minHeight: 96,
+      textAlignVertical: "top",
+    },
+    helper: {
+      marginTop: spacing.xs + 2,
+    },
+  })

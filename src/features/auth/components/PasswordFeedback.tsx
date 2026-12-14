@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/shared/components';
-import { colors, radii, spacing } from '@/shared/theme';
+import { radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 import { authCopy } from '../copy';
 import {
@@ -23,18 +23,21 @@ const BAR_HEIGHT = 6;
 // label row + bar, with room for larger system fonts.
 const METER_HEIGHT = 48;
 
-const levelColors: Record<PasswordStrengthLevel, string> = {
+const levelColors = (
+  colors: ThemeColors,
+): Record<PasswordStrengthLevel, string> => ({
   weak: colors.danger,
   fair: colors.warning,
   good: colors.info,
   strong: colors.success,
-};
+});
 
 /**
  * Live checklist for the minimum rules. Once every rule passes, a strength
  * bar eases in underneath and then follows the password as it changes.
  */
 export function PasswordFeedback({ password, visible }: PasswordFeedbackProps) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const rules = useMemo(() => evaluatePasswordRules(password), [password]);
   const allPassed = rules.every((rule) => rule.passed);
 
@@ -79,6 +82,7 @@ function StrengthMeter({
   password: string;
   active: boolean;
 }) {
+  const { colors, styles } = useThemedStyles(createStyles);
   const strength = useMemo(() => getPasswordStrength(password), [password]);
 
   // `reveal` opens/closes the whole block; `fill` is the bar itself (0 → 1).
@@ -111,14 +115,15 @@ function StrengthMeter({
     }).start();
   }, [active, fill, strength.ratio]);
 
+  const palette = levelColors(colors);
   const barColor = fill.interpolate({
     inputRange: [0, 0.25, 0.5, 0.75, 1],
     outputRange: [
-      levelColors.weak,
-      levelColors.weak,
-      levelColors.fair,
-      levelColors.good,
-      levelColors.strong,
+      palette.weak,
+      palette.weak,
+      palette.fair,
+      palette.good,
+      palette.strong,
     ],
   });
 
@@ -153,7 +158,11 @@ function StrengthMeter({
           <Text variant="caption" color={colors.textMuted}>
             {authCopy.password.strengthLabel}
           </Text>
-          <Text variant="caption" color={levelColors[shown]} weight="semibold">
+          <Text
+            variant="caption"
+            color={palette[shown]}
+            weight="semibold"
+          >
             {authCopy.password.strength[shown]}
           </Text>
         </View>
@@ -178,47 +187,48 @@ function StrengthMeter({
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  // Chips sit side by side and wrap, so the checklist takes one or two lines
-  // instead of three and the strength bar stays above the keyboard.
-  rules: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs + 2,
-  },
-  rule: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceMuted,
-  },
-  rulePassed: {
-    backgroundColor: colors.successSoft,
-  },
-  meter: {
-    gap: spacing.xs + 2,
-  },
-  meterHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  track: {
-    width: '100%',
-    height: BAR_HEIGHT,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
-    backgroundColor: colors.surfaceSunken,
-  },
-  fill: {
-    height: BAR_HEIGHT,
-    borderRadius: radii.pill,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrap: {
+      gap: spacing.sm,
+      marginTop: spacing.sm,
+    },
+    // Chips sit side by side and wrap, so the checklist takes one or two lines
+    // instead of three and the strength bar stays above the keyboard.
+    rules: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs + 2,
+    },
+    rule: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderRadius: radii.pill,
+      backgroundColor: colors.surfaceMuted,
+    },
+    rulePassed: {
+      backgroundColor: colors.successSoft,
+    },
+    meter: {
+      gap: spacing.xs + 2,
+    },
+    meterHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    track: {
+      width: '100%',
+      height: BAR_HEIGHT,
+      borderRadius: radii.pill,
+      overflow: 'hidden',
+      backgroundColor: colors.surfaceSunken,
+    },
+    fill: {
+      height: BAR_HEIGHT,
+      borderRadius: radii.pill,
+    },
+  })

@@ -1,6 +1,6 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors } from '@/shared/theme';
+import { useThemedStyles, type ThemeColors } from '@/shared/theme';
 
 type DividerProps = {
   inset?: number;
@@ -8,6 +8,7 @@ type DividerProps = {
 };
 
 export function Divider({ inset = 0, style }: DividerProps) {
+  const { styles } = useThemedStyles(createStyles);
   return (
     <View
       style={[
@@ -19,9 +20,10 @@ export function Divider({ inset = 0, style }: DividerProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  line: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    line: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: colors.border,
+    },
+  })
