@@ -1,4 +1,4 @@
-import { api, ApiError } from '@/shared/api';
+import { api } from '@/shared/api';
 import type { ContentSection } from '@/shared/types';
 
 type Envelope<T> = {
@@ -46,6 +46,7 @@ export type PastExam = {
 export type QuestionBank = {
   id: string;
   subject_id: string;
+  title: string;
   is_locked: boolean;
   price: number;
   can_access?: boolean;
@@ -55,7 +56,7 @@ export type SubjectContent = {
   emergency_plans: StudyMaterial[];
   summaries: StudyMaterial[];
   past_exams: PastExam[];
-  question_bank: QuestionBank | null;
+  question_banks: QuestionBank[];
 };
 
 export type CatalogContentItem = {
@@ -129,36 +130,36 @@ export async function listPastExams(subjectId: string): Promise<PastExam[]> {
   }));
 }
 
-export async function getQuestionBank(
+export async function listQuestionBanks(
   subjectId: string
-): Promise<QuestionBank | null> {
-  try {
-    const response = await api.get<Envelope<QuestionBank>>(
-      `/questions-banks/subject/${subjectId}`
-    );
-    return { ...response.data, price: Number(response.data.price) };
-  } catch (error) {
-    // A subject may simply have no bank yet; that is not an error state.
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
+): Promise<QuestionBank[]> {
+  const response = await api.get<
+    Envelope<{ questions_banks: QuestionBank[]; pagination: Pagination }>
+  >('/questions-banks', {
+    query: { subject_id: subjectId, page: 1, limit: PAGE_LIMIT },
+  });
+
+  return response.data.questions_banks.map((item) => ({
+    ...item,
+    price: Number(item.price),
+  }));
 }
 
 export async function getSubjectContent(
   subjectId: string
 ): Promise<SubjectContent> {
-  const [emergencyPlans, summaries, pastExams, questionBank] = await Promise.all([
+  const [emergencyPlans, summaries, pastExams, questionBanks] = await Promise.all([
     listStudyMaterials('emergency-plans', subjectId),
     listStudyMaterials('summuries', subjectId),
     listPastExams(subjectId),
-    getQuestionBank(subjectId),
+    listQuestionBanks(subjectId),
   ]);
 
   return {
     emergency_plans: emergencyPlans,
     summaries,
     past_exams: pastExams,
-    question_bank: questionBank,
+    question_banks: questionBanks,
   };
 }
 
@@ -195,10 +196,13 @@ export async function listSectionContent(
       }));
     }
     case 'question_bank': {
-      const bank = await getQuestionBank(subjectId);
-      return bank
-        ? [{ id: bank.id, title: null, locked: bank.is_locked && bank.can_access !== true, price: bank.price }]
-        : [];
+      const banks = await listQuestionBanks(subjectId);
+      return banks.map((bank) => ({
+        id: bank.id,
+        title: bank.title,
+        locked: bank.is_locked && bank.can_access !== true,
+        price: bank.price,
+      }));
     }
   }
 }

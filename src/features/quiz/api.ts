@@ -89,9 +89,9 @@ export async function fetchQuiz(
     return normalizeQuizPayload(response.data?.questions);
   }
 
-  // GET /questions-banks/:id → data = { questions: [...] }
-  const response = await api.get<Envelope<unknown>>(
+  // GET /questions-banks/:id → data.questions = { questions: [...] }
+  const response = await api.get<Envelope<{ questions?: unknown }>>(
     `/questions-banks/${contentId}`
   );
-  return normalizeQuizPayload(response.data);
+  return normalizeQuizPayload(response.data?.questions);
 }

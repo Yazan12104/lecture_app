@@ -37,7 +37,7 @@ export const catalogCopy = {
   detail: {
     summaryTitle: 'محتوى المادة',
     summaryBody:
-      'ملخصات وخطط طوارئ بصيغة PDF، وامتحانات سابقة وبنك أسئلة تفاعلي.',
+      'ملخصات وخطط طوارئ بصيغة PDF، وامتحانات سابقة وبنوك أسئلة تفاعلية.',
     summaryEmpty: 'لم تتم إضافة محتوى لهذه المادة بعد.',
     summaryAvailable: (available: number, total: number) =>
       total === 0 ? 'لا يوجد محتوى' : `المتاح ${available} من أصل ${total} عنصراً`,
@@ -45,7 +45,7 @@ export const catalogCopy = {
       emergency_plans: 'خطط الطوارئ',
       summaries: 'الملخصات',
       past_exams: 'أسئلة امتحانات',
-      question_bank: 'بنك الأسئلة',
+      question_bank: 'بنوك الأسئلة',
     },
     sectionHints: {
       emergency_plans: (count: number, locked: number) =>
@@ -53,8 +53,8 @@ export const catalogCopy = {
       summaries: (count: number, locked: number) => fileCount(count, locked),
       past_exams: (count: number, locked: number) =>
         examCount(count, locked),
-      question_bank: (available: boolean, locked: boolean) =>
-        !available ? 'غير متوفر' : locked ? 'مقفل' : 'متاح',
+      question_bank: (count: number, locked: number) =>
+        bankCount(count, locked),
     },
     unavailableTitle: 'هذا القسم غير متوفر',
     unavailableBody: 'لم تتم إضافة محتوى إلى هذا القسم بعد.',
@@ -118,6 +118,21 @@ function examCount(count: number, locked: number): string {
           : count <= 10
             ? `${count} نماذج`
             : `${count} نموذجاً`;
+
+  return locked > 0 && count > 0 ? `${base} · ${locked} مقفل` : base;
+}
+
+function bankCount(count: number, locked: number): string {
+  const base =
+    count === 0
+      ? 'لا توجد بنوك'
+      : count === 1
+        ? 'بنك واحد'
+        : count === 2
+          ? 'بنكان'
+          : count <= 10
+            ? `${count} بنوك`
+            : `${count} بنكاً`;
 
   return locked > 0 && count > 0 ? `${base} · ${locked} مقفل` : base;
 }
