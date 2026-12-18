@@ -11,7 +11,7 @@ import type { RootStackParamList } from './types';
  */
 export function ContentViewerRoute() {
   const route = useRoute<RouteProp<RootStackParamList, 'ContentViewer'>>();
-  const { contentId, type, title } = route.params;
+  const { contentId, type, title, subjectName } = route.params;
 
   if (type === 'past_exam' || type === 'question_bank') {
     return (
@@ -20,6 +20,11 @@ export function ContentViewerRoute() {
   }
 
   return (
-    <PdfViewerScreen contentId={contentId} type={type} title={title} />
+    <PdfViewerScreen
+      contentId={contentId}
+      type={type}
+      title={title}
+      subjectName={subjectName}
+    />
   );
 }

@@ -61,6 +61,7 @@ export type RootStackParamList = {
     contentId: string;
     type: ContentType;
     title?: string;
+    subjectName?: string;
   };
   Search: undefined;
   Notifications: undefined;

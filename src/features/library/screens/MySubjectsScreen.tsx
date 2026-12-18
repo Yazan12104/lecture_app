@@ -7,25 +7,28 @@ import {
   Card,
   EmptyState,
   IconChip,
-  ProgressBar,
   Screen,
   Text,
 } from '@/shared/components';
+import { useCachedMySubjects } from '@/shared/hooks';
 import { gutter, radii, spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
-import { subjectIcon } from '@/shared/utils';
+import { directionalIcon } from '@/shared/utils';
 
 import { libraryCopy } from '../copy';
-import { mySubjects } from '../data/mock';
 
+/**
+ * Reads the same persisted catalog cache as Home: no request is made here.
+ * A subject appears when its cached content has something the student can
+ * access.
+ */
 export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubjects'>) {
   const { colors, styles } = useThemedStyles(createStyles);
-  const average = mySubjects.length
-    ? Math.round(
-        (mySubjects.reduce((sum, subject) => sum + subject.progress, 0) /
-          mySubjects.length) *
-          100,
-      )
-    : 0;
+  const { subjects, ready } = useCachedMySubjects();
+
+  const availableTotal = subjects.reduce(
+    (sum, subject) => sum + subject.accessibleCount,
+    0
+  );
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen}>
@@ -54,16 +57,16 @@ export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubject
           <View style={styles.stats}>
             <View>
               <Text variant="display" color={colors.textOnDark}>
-                {libraryCopy.progress(average)}
+                {subjects.length}
               </Text>
               <Text variant="caption" color={colors.textOnDarkMuted}>
-                {libraryCopy.average}
+                {libraryCopy.savedSubjects}
               </Text>
             </View>
             <View style={styles.statsDivider} />
-            <View>
+            <View style={styles.grow}>
               <Text variant="subtitle" color={colors.textOnDark}>
-                {libraryCopy.subjectCount(mySubjects.length)}
+                {libraryCopy.availableItems(availableTotal)}
               </Text>
             </View>
           </View>
@@ -73,7 +76,7 @@ export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubject
           {libraryCopy.sectionTitle}
         </Text>
 
-        {mySubjects.length === 0 ? (
+        {!ready ? null : subjects.length === 0 ? (
           <EmptyState
             brand
             title={libraryCopy.emptyTitle}
@@ -82,7 +85,7 @@ export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubject
           />
         ) : (
           <View style={styles.list}>
-            {mySubjects.map((subject) => (
+            {subjects.map((subject) => (
               <Card
                 key={subject.id}
                 onPress={() =>
@@ -94,12 +97,12 @@ export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubject
               >
                 <View style={styles.row}>
                   <IconChip
-                    icon={subjectIcon(subject.iconKey)}
+                    icon="book-outline"
                     tone={subject.access === 'open' ? 'primary' : 'warning'}
                     size={46}
                   />
                   <View style={styles.grow}>
-                    <Text variant="bodyStrong" numberOfLines={1}>
+                    <Text variant="bodyStrong" numberOfLines={2}>
                       {subject.title}
                     </Text>
                     <Text variant="caption">
@@ -107,12 +110,19 @@ export function MySubjectsScreen({ navigation }: RootStackScreenProps<'MySubject
                         ? libraryCopy.open
                         : libraryCopy.partial}
                     </Text>
+                    <Text variant="caption" color={colors.primaryStrong}>
+                      {libraryCopy.availableOf(
+                        subject.accessibleCount,
+                        subject.totalCount
+                      )}
+                    </Text>
                   </View>
-                  <Text variant="label" color={colors.primaryStrong}>
-                    {libraryCopy.progress(Math.round(subject.progress * 100))}
-                  </Text>
+                  <Ionicons
+                    name={directionalIcon.forward}
+                    size={18}
+                    color={colors.textSubtle}
+                  />
                 </View>
-                <ProgressBar value={subject.progress} style={styles.progress} />
               </Card>
             ))}
           </View>
@@ -175,10 +185,7 @@ const createStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       gap: spacing.md,
     },
-    progress: {
-      marginTop: spacing.md,
-    },
     empty: {
       marginTop: spacing.xxxl,
     },
-  })
+  });

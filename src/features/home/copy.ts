@@ -1,19 +1,14 @@
 export const homeCopy = {
-  name: 'يزن',
-  greeting: 'مرحباً، يزن',
+  greeting: (name: string) => (name ? `مرحباً، ${name}` : 'مرحباً بك'),
   subtitle: 'جاهز لجلسة دراسة جديدة؟',
   searchPlaceholder: 'ابحث عن مادة أو ملف',
-  order: {
-    title: 'طلبك قيد المراجعة',
-    body: 'سنبلغك عند تأكيد الدفع',
-  },
   continueTitle: 'تابع من حيث توقفت',
+  continueProgress: (percent: number) => `أكملت ${percent}%`,
   mySubjects: 'موادي',
   seeAll: 'عرض الكل',
   openSubject: 'مادة مفتوحة',
   partialSubject: 'وصول جزئي',
-  browseTitle: 'استكشف مكتبتك',
-  browseBody: 'كل المواد والملخصات وبنوك الأسئلة في مكان واحد.',
-  browseAction: 'تصفح المواد',
+  emptySubjectsTitle: 'لا مواد محفوظة بعد',
+  emptySubjectsBody: 'افتح مادة من التصفح لتظهر هنا مع محتواها المتاح.',
   searchA11y: 'فتح البحث',
 } as const;

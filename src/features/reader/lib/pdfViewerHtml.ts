@@ -115,6 +115,13 @@ export const PDF_VIEWER_HTML = `<!doctype html>
     window.scrollTo(0, Math.round(max * ratio));
   }
 
+  // The React Native screen injects the saved position once the document is
+  // ready, so a reopened file continues where the student stopped.
+  window.__pdfRestore = function (ratio) {
+    if (typeof ratio !== 'number' || ratio <= 0) return;
+    restoreScroll(Math.min(Math.max(ratio, 0), 1));
+  };
+
   function renderEntry(entry) {
     if (!entry || entry.rendering) return;
 
@@ -248,6 +255,21 @@ export const PDF_VIEWER_HTML = `<!doctype html>
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', onViewportChange);
   }
+
+  // Report the reading position at most every 400 ms; the native screen
+  // throttles disk writes further.
+  var progressTimer = null;
+  var lastPostedProgress = -1;
+  window.addEventListener('scroll', function () {
+    if (progressTimer) return;
+    progressTimer = setTimeout(function () {
+      progressTimer = null;
+      var ratio = scrollRatio();
+      if (Math.abs(ratio - lastPostedProgress) < 0.01) return;
+      lastPostedProgress = ratio;
+      post({ type: 'progress', ratio: ratio });
+    }, 400);
+  }, { passive: true });
 
   function start() {
     var docName = (window.location.hash || '').replace(/^#/, '');

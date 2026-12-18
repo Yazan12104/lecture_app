@@ -74,6 +74,7 @@ export function ContentListScreen({
       contentId: item.id,
       type: contentTypes[section],
       title: itemTitle,
+      subjectName: subjectQuery.data?.name ?? route.params.subjectTitle,
     });
   };
 

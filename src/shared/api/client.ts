@@ -12,6 +12,10 @@ export type RequestOptions = {
   query?: Record<string, QueryValue>;
   signal?: AbortSignal;
   auth?: boolean;
+  /** Overrides the default request timeout, e.g. for best-effort logout. */
+  timeoutMs?: number;
+  /** Explicit bearer token for calls made after the local session is cleared. */
+  token?: string | null;
 };
 
 let getToken: (() => string | null) | null = null;
@@ -107,11 +111,13 @@ async function request<T>(
     query,
     signal: externalSignal,
     auth = true,
+    timeoutMs = env.requestTimeoutMs,
+    token: explicitToken,
   } = options;
 
   const url = buildUrl(path, query);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), env.requestTimeoutMs);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   const abortFromCaller = () => controller.abort();
   if (externalSignal) {
@@ -129,8 +135,8 @@ async function request<T>(
     headers['Content-Type'] = 'application/json';
   }
 
-  if (auth && getToken) {
-    const token = getToken();
+  if (auth) {
+    const token = explicitToken !== undefined ? explicitToken : getToken?.();
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 

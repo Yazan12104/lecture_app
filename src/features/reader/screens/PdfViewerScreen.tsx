@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -17,6 +17,10 @@ import {
   Screen,
   Text,
 } from '@/shared/components';
+import {
+  readReadingProgress,
+  writeReadingProgress,
+} from '@/shared/store/readingProgress';
 import { spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
 import type { PdfContentType } from '@/shared/types';
 
@@ -32,6 +36,7 @@ type PdfViewerScreenProps = {
   contentId: string;
   type: PdfContentType;
   title?: string;
+  subjectName?: string;
 };
 
 type Phase = 'loading' | 'ready' | 'error';
@@ -39,22 +44,30 @@ type Phase = 'loading' | 'ready' | 'error';
 type ViewerMessage = {
   type?: string;
   message?: string;
+  ratio?: number;
 };
 
 export function PdfViewerScreen({
   contentId,
   type,
   title,
+  subjectName,
 }: PdfViewerScreenProps) {
   const { colors, styles } = useThemedStyles(createStyles);
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const webViewRef = useRef<WebView<object>>(null);
   const lastPercent = useRef(0);
+  const restoredRef = useRef(false);
+  const latestRatioRef = useRef(0);
+  const hasScrolledRef = useRef(false);
+  const lastSavedAtRef = useRef(0);
 
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>('loading');
   const [progress, setProgress] = useState(0);
+  const [storedRatio, setStoredRatio] = useState(0);
+  const [storedRatioFor, setStoredRatioFor] = useState<string | null>(null);
   const [uri, setUri] = useState<string | null>(null);
   const [directoryUri, setDirectoryUri] = useState<string | null>(null);
   const [errorReason, setErrorReason] =
@@ -62,6 +75,71 @@ export function PdfViewerScreen({
 
   const kind: ReaderMaterialKind = materialKindForType(type);
   const isWeb = Platform.OS === 'web';
+
+  const saveProgress = useCallback(
+    (ratio: number) => {
+      void writeReadingProgress({
+        contentId,
+        type,
+        title: title ?? readerCopy.fallbackTitle,
+        subjectName,
+        ratio,
+      });
+    },
+    [contentId, subjectName, title, type]
+  );
+
+  // Restore the position saved by a previous visit, if there is one.
+  useEffect(() => {
+    let active = true;
+    restoredRef.current = false;
+    hasScrolledRef.current = false;
+    latestRatioRef.current = 0;
+
+    void readReadingProgress(contentId).then((entry) => {
+      if (!active) return;
+      setStoredRatio(entry?.ratio ?? 0);
+      setStoredRatioFor(contentId);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [contentId]);
+
+  const storedProgressLoaded = storedRatioFor === contentId;
+
+  useEffect(() => {
+    if (phase !== 'ready' || !storedProgressLoaded || restoredRef.current) {
+      return;
+    }
+    restoredRef.current = true;
+    hasScrolledRef.current = true;
+
+    if (storedRatio > 0.01) {
+      webViewRef.current?.injectJavaScript(
+        `window.__pdfRestore && window.__pdfRestore(${storedRatio}); true;`
+      );
+    }
+
+    // Opening a document makes it the most recent one, even before scrolling.
+    saveProgress(storedRatio);
+  }, [phase, saveProgress, storedProgressLoaded, storedRatio]);
+
+  // Persist the final position even if the last throttled write is pending.
+  useEffect(() => {
+    return () => {
+      if (hasScrolledRef.current) {
+        void writeReadingProgress({
+          contentId,
+          type,
+          title: title ?? readerCopy.fallbackTitle,
+          subjectName,
+          ratio: latestRatioRef.current,
+        });
+      }
+    };
+  }, [contentId, subjectName, title, type]);
 
   useEffect(() => {
     if (isWeb) return;
@@ -112,6 +190,20 @@ export function PdfViewerScreen({
       return;
     }
 
+    if (message.type === 'progress') {
+      const ratio =
+        typeof message.ratio === 'number' ? message.ratio : 0;
+      latestRatioRef.current = Math.min(Math.max(ratio, 0), 1);
+      hasScrolledRef.current = true;
+
+      const now = Date.now();
+      if (now - lastSavedAtRef.current >= 2000) {
+        lastSavedAtRef.current = now;
+        saveProgress(latestRatioRef.current);
+      }
+      return;
+    }
+
     if (message.type === 'error') {
       setErrorReason('network');
       setPhase('error');
@@ -130,6 +222,8 @@ export function PdfViewerScreen({
     setUri(null);
     setDirectoryUri(null);
     setErrorReason('network');
+    restoredRef.current = false;
+    setStoredRatio(latestRatioRef.current);
     setAttempt((value) => value + 1);
   };
 
