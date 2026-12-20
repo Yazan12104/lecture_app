@@ -6,12 +6,15 @@ import { getSession, getToken } from '@/shared/store/session';
 import pdfJsSource from '../../../../assets/pdfjs/pdf.min.js.txt';
 import pdfWorkerSource from '../../../../assets/pdfjs/pdf.worker.min.js.txt';
 
+import { STANDARD_FONT_ASSETS } from './pdfAssetManifest';
+import type { BundledPdfAsset } from './pdfAssetManifest';
 import { getMaterialFileUrl, PdfUnavailableError } from './pdfSource';
 import type { ReaderMaterialKind } from './pdfSource';
 import { PDF_VIEWER_HTML } from './pdfViewerHtml';
 
-const VIEWER_DIRECTORY = 'pdf-viewer-v1';
+const VIEWER_DIRECTORY = 'pdf-viewer-v3';
 const DOCUMENTS_DIRECTORY = 'pdf-documents';
+const STANDARD_FONTS_DIRECTORY = 'standard_fonts';
 
 export type PreparedPdf = {
   /** Local viewer URL with the document payload in the hash. */
@@ -49,9 +52,56 @@ async function ensureViewerDirectory(): Promise<Directory> {
   return directory;
 }
 
+async function copyBundledBinaryAsset(
+  moduleRef: number,
+  destination: File
+): Promise<void> {
+  const asset = Asset.fromModule(moduleRef);
+  if (!asset.localUri) await asset.downloadAsync();
+  const bytes = await new File(asset.localUri ?? asset.uri).bytes();
+  await destination.write(bytes);
+}
+
 /**
- * Copies the PDF.js browser bundles next to the viewer page once per install.
- * The bundles are shipped as text assets so Metro never parses them as app JS.
+ * Copies the standard PDF fonts once into the viewer directory. They are read
+ * through local XHR by the viewer page, so PDFs that rely on non-embedded
+ * fonts (Helvetica, Times, Courier, Symbol, Arial/Calibri aliases) still
+ * render their text offline.
+ */
+async function ensurePdfResourceDirectory(
+  directory: Directory,
+  folderName: string,
+  assets: readonly BundledPdfAsset[]
+): Promise<void> {
+  const target = new Directory(directory, folderName);
+  if (!target.exists) {
+    target.create({ intermediates: true, idempotent: true });
+  }
+
+  const marker = new File(target, `.ready-${assets.length}`);
+  if (marker.exists) return;
+
+  let complete = true;
+  for (const asset of assets) {
+    const destination = new File(target, asset.name);
+    if (destination.exists && destination.size > 0) continue;
+    try {
+      await copyBundledBinaryAsset(asset.moduleRef, destination);
+    } catch {
+      // Do not fail opening the document because one optional resource could
+      // not be copied; retry on the next open instead of writing the marker.
+      complete = false;
+      deleteQuietly(destination);
+    }
+  }
+
+  if (complete) await marker.write('ready');
+}
+
+/**
+ * Copies the PDF.js browser bundles and text-rendering resources next to the
+ * viewer page once per install. They are shipped as assets so Metro never
+ * parses the JavaScript bundles as app code.
  */
 async function ensureViewerAssets(): Promise<{
   directory: Directory;
@@ -68,6 +118,12 @@ async function ensureViewerAssets(): Promise<{
   if (!workerFile.exists || workerFile.size === 0) {
     await workerFile.write(await readBundledText(pdfWorkerSource));
   }
+
+  await ensurePdfResourceDirectory(
+    directory,
+    STANDARD_FONTS_DIRECTORY,
+    STANDARD_FONT_ASSETS
+  );
 
   // Always rewritten: the HTML is tiny and this keeps app updates in sync.
   const htmlFile = viewerHtmlFile ?? new File(directory, 'viewer.html');

@@ -6,3 +6,14 @@ declare module '*.txt' {
   const assetId: number;
   export default assetId;
 }
+
+/** Standard PDF fonts bundled for the offline PDF.js viewer. */
+declare module '*.pfb' {
+  const assetId: number;
+  export default assetId;
+}
+
+declare module '*.ttf' {
+  const assetId: number;
+  export default assetId;
+}

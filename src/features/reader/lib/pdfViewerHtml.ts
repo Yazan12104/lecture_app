@@ -271,6 +271,43 @@ export const PDF_VIEWER_HTML = `<!doctype html>
     }, 400);
   }, { passive: true });
 
+  // Path rendering (disableFontFace) still needs glyph data for fonts that
+  // are not embedded in the PDF: the standard Helvetica/Times/Courier/Symbol
+  // families (plus the Arial/Calibri aliases PDF.js maps onto them). Those
+  // fonts ship with the app and are read through local XHR, which works on
+  // file:// pages in Android WebView where fetch() can be blocked by CORS.
+  // No network is used.
+  function readLocalBinary(relativePath) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', relativePath, true);
+      xhr.responseType = 'arraybuffer';
+      xhr.onload = function () {
+        var ok = (xhr.status >= 200 && xhr.status < 300) || xhr.status === 0;
+        var data = xhr.response;
+        if (!ok || !data || data.byteLength === 0) {
+          reject(new Error('Unable to load ' + relativePath));
+          return;
+        }
+        resolve(data);
+      };
+      xhr.onerror = function () {
+        reject(new Error('Unable to load ' + relativePath));
+      };
+      xhr.send();
+    });
+  }
+
+  function LocalStandardFontDataFactory() {}
+
+  LocalStandardFontDataFactory.prototype.fetch = function (request) {
+    var filename = request && request.filename;
+    if (!filename || !/^[A-Za-z0-9._-]+$/.test(filename)) {
+      return Promise.reject(new Error('Invalid standard font name'));
+    }
+    return readLocalBinary('standard_fonts/' + filename);
+  };
+
   function start() {
     var docName = (window.location.hash || '').replace(/^#/, '');
     if (!docName) {
@@ -321,6 +358,10 @@ export const PDF_VIEWER_HTML = `<!doctype html>
         // spacing. Path rendering follows the PDF's glyph ids and advances, so
         // it is identical on every device and stays sharp at any zoom.
         disableFontFace: true,
+        // Supply the bundled standard fonts; PDF.js requests them through this
+        // main-thread factory instead of fetch(), keeping non-embedded text
+        // readable offline inside Android WebView.
+        StandardFontDataFactory: LocalStandardFontDataFactory,
       }).promise.then(function (doc) {
         var requests = [];
         for (var pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
