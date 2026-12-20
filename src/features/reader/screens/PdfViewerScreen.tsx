@@ -1,4 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
+import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -46,6 +47,18 @@ type ViewerMessage = {
   message?: string;
   ratio?: number;
 };
+
+/**
+ * Blocks screenshots and screen recordings while the document is open.
+ *
+ * On Android this sets FLAG_SECURE on the window, which also blanks the PDF in
+ * the recent-apps preview. The hook is mounted only on native platforms: the
+ * web build has no screen-capture API and would log an unavailability error.
+ */
+function ScreenCaptureGuard() {
+  usePreventScreenCapture('pdf-viewer');
+  return null;
+}
 
 export function PdfViewerScreen({
   contentId,
@@ -272,6 +285,7 @@ export function PdfViewerScreen({
 
   return (
     <Screen style={styles.screen}>
+      <ScreenCaptureGuard />
       <Header
         title={title ?? readerCopy.fallbackTitle}
         onBack={() => navigation.goBack()}
