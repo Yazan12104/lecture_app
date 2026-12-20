@@ -1,7 +1,15 @@
 {
   "expo": {
-    "name": "Psychology App",
-    "slug": "psychology-app",
+    "name": "Mr.Psychology",
+    "slug": "mr-psychology",
+    "icon": "./assets/appicon/AppIcon2.png",
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/appicon/AppIcon2.png",
+        "backgroundColor": "#0B1220"
+      },
+      "package": "com.yazanyagy.mrpsychology"
+    },
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "psyapp",
@@ -25,6 +33,11 @@
         }
       ],
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d4d61b52-22a0-44cd-a164-4ebb69d1b91d"
+      }
+    }
   }
 }

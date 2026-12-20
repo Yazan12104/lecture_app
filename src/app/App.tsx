@@ -3,19 +3,19 @@ import {
   DefaultTheme,
   NavigationContainer,
   type Theme,
-} from '@react-navigation/native';
-import { StyleSheet, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+} from "@react-navigation/native";
+import { StyleSheet, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { linking, navigationRef, RootNavigator } from '@/navigation';
-import { useTheme } from '@/shared/theme';
+import { linking, navigationRef, RootNavigator } from "@/navigation";
+import { useTheme } from "@/shared/theme";
 
-import { DevMenu } from './DevMenu';
-import { Providers } from './providers';
+//import { DevMenu } from './DevMenu';
+import { Providers } from "./providers";
 
 function AppNavigation() {
   const { mode, colors } = useTheme();
-  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+  const base = mode === "dark" ? DarkTheme : DefaultTheme;
 
   const navigationTheme: Theme = {
     ...base,
@@ -38,7 +38,7 @@ function AppNavigation() {
     >
       <View style={styles.root}>
         <RootNavigator />
-        <DevMenu />
+        {/* <DevMenu /> */}
       </View>
     </NavigationContainer>
   );
