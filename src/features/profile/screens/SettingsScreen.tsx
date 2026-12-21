@@ -47,6 +47,31 @@ export function SettingsScreen() {
           />
         </View>
       </Card>
+
+      <Text
+        variant="label"
+        color={colors.textMuted}
+        style={styles.sectionLabel}
+      >
+        {settingsCopy.sectionAbout}
+      </Text>
+
+      <Card padded={false}>
+        <View style={styles.row}>
+          <IconChip icon="information-circle-outline" tone="mint" size={38} />
+
+          <View style={styles.body}>
+            <Text variant="bodyStrong">{settingsCopy.appVersion}</Text>
+            <Text variant="caption" color={colors.textMuted}>
+              {settingsCopy.appVersionHint}
+            </Text>
+          </View>
+
+          <Text variant="bodyStrong" color={colors.textMuted} style={styles.version}>
+            {settingsCopy.appVersionValue}
+          </Text>
+        </View>
+      </Card>
     </Screen>
   );
 }
@@ -56,6 +81,9 @@ const createStyles = (colors: ThemeColors) =>
     content: {
       padding: gutter,
       gap: spacing.sm,
+    },
+    sectionLabel: {
+      marginTop: spacing.md,
     },
     row: {
       flexDirection: 'row',
@@ -67,5 +95,8 @@ const createStyles = (colors: ThemeColors) =>
     body: {
       flex: 1,
       gap: spacing.xxs,
+    },
+    version: {
+      writingDirection: 'ltr',
     },
   });

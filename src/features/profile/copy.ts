@@ -22,6 +22,27 @@ export const profileCopy = {
     darkModeHint: "خلفيات داكنة وألوان مريحة للعين",
     darkModeOn: "مفعّل",
     darkModeOff: "معطّل",
+    sectionAbout: "حول التطبيق",
+    appVersion: "إصدار التطبيق",
+    appVersionHint: "رقم النسخة الحالية من التطبيق",
+    appVersionValue: "1.0.1",
+  },
+  support: {
+    intro:
+      "لأي سؤال أو مشكلة تتعلق بحسابك أو بالاشتراك أو بالمحتوى، يمكنك التواصل معنا عبر إحدى القنوات التالية.",
+    whatsapp: {
+      title: "واتساب",
+      subtitle: "تواصل مباشرة مع الدعم عبر واتساب",
+      action: "مراسلتنا على واتساب",
+      accessibilityHint: "يفتح تطبيق واتساب على رقم الدعم",
+    },
+    telegram: {
+      title: "قناة تيليجرام",
+      subtitle: "انضم إلى قناة مستر سايكولوجي على تيليجرام",
+      action: "الانضمام إلى القناة",
+      accessibilityHint: "يفتح رابط قناة تيليجرام",
+    },
+    openError: "تعذّر فتح الرابط. حاول مرة أخرى.",
   },
   editProfile: {
     sectionPersonal: "البيانات الشخصية",
