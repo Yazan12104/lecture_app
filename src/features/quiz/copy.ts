@@ -10,7 +10,7 @@ export const quizCopy = {
   questionNumber: (index: number) => `السؤال ${index}`,
   correct: 'إجابة صحيحة',
   wrong: 'إجابة خاطئة',
-  hintLabel: 'تلميح',
+  hintLabel: 'توضيح',
   page: (page: number, total: number) => `صفحة ${page} من ${total}`,
   previousPage: 'السابق',
   nextPage: 'التالي',
