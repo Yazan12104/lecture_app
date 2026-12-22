@@ -54,6 +54,7 @@ export const commonCopy = {
     next: 'التالي',
     loading: 'جارٍ التحميل',
     error: 'خطأ',
+    expandImage: 'عرض الصورة بملء الشاشة',
     showPassword: 'إظهار كلمة المرور',
     hidePassword: 'إخفاء كلمة المرور',
   },

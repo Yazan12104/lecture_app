@@ -18,6 +18,7 @@ export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { FocusedStatusBar } from './FocusedStatusBar';
 export { Header } from './Header';
+export { ImagePreviewModal } from './ImagePreviewModal';
 export { IconButton, type IconButtonTone } from './IconButton';
 export { IconChip, type IconChipTone } from './IconChip';
 export { ListRow } from './ListRow';
