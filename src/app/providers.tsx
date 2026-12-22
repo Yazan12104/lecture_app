@@ -11,8 +11,10 @@ import { persistOptions } from '@/shared/api/persister';
 import { handleAccountRejected } from '@/shared/store/rejection';
 import {
   clearSession,
+  getRefreshToken,
   getToken,
   hydrateSession,
+  replaceAccessToken,
 } from '@/shared/store/session';
 import { banners, ThemeProvider, useThemeColors } from '@/shared/theme';
 import { preloadImages } from '@/shared/utils';
@@ -30,6 +32,8 @@ function ProvidersContent({ children }: ProvidersProps) {
   useEffect(() => {
     configureApiAuth({
       token: getToken,
+      refreshToken: getRefreshToken,
+      tokenRefreshed: replaceAccessToken,
       unauthorized: () => {
         void clearSession();
       },

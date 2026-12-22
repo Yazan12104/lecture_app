@@ -58,6 +58,10 @@ const sectionOrder: ContentSection[] = [
   'question_bank',
 ];
 
+/** Locked for this student: locked for everyone and not bought. */
+const isLockedForStudent = (item: { is_locked: boolean; can_access?: boolean }) =>
+  item.is_locked && item.can_access !== true;
+
 function sectionHint(
   section: ContentSection,
   content: SubjectContent
@@ -66,22 +70,22 @@ function sectionHint(
     case 'emergency_plans':
       return catalogCopy.detail.sectionHints.emergency_plans(
         content.emergency_plans.length,
-        content.emergency_plans.filter((item) => item.is_locked).length
+        content.emergency_plans.filter(isLockedForStudent).length
       );
     case 'summaries':
       return catalogCopy.detail.sectionHints.summaries(
         content.summaries.length,
-        content.summaries.filter((item) => item.is_locked).length
+        content.summaries.filter(isLockedForStudent).length
       );
     case 'past_exams':
       return catalogCopy.detail.sectionHints.past_exams(
         content.past_exams.length,
-        content.past_exams.filter((item) => item.is_locked).length
+        content.past_exams.filter(isLockedForStudent).length
       );
     case 'question_bank':
       return catalogCopy.detail.sectionHints.question_bank(
         content.question_banks.length,
-        content.question_banks.filter((item) => item.is_locked).length
+        content.question_banks.filter(isLockedForStudent).length
       );
   }
 }

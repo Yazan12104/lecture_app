@@ -53,9 +53,14 @@ export type StudentUser = {
   is_verified: boolean;
 };
 
-/** A persisted student session: the JWT plus the account it belongs to. */
+/**
+ * A persisted student session: the access token, the refresh token that
+ * renews it, and the account they belong to. `refreshToken` is missing for
+ * sessions that started before refresh tokens existed (they end at the next 401).
+ */
 export type AuthSession = {
   token: string;
+  refreshToken?: string;
   user: StudentUser;
 };
 

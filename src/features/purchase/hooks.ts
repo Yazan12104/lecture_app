@@ -1,8 +1,8 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
-import { STATIC_STALE_MS } from '@/shared/api';
+import { invalidateAccessQueries, STATIC_STALE_MS } from '@/shared/api';
 
 import { createPayment, getPackage, getPayment, getPaymentConfig, listMyPayments, listPackages } from './api';
 
@@ -33,6 +33,24 @@ export function useMyPayments() {
 
   const { refetch } = query;
   const skipFirstFocus = useRef(true);
+
+  // An approved payment unlocks content, but every cached subject list still
+  // says it is locked. When a payment turns up as verified that was not before,
+  // drop that stale copy. The first data only sets the baseline.
+  const knownVerified = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!query.data) return;
+
+    const verified = new Set(
+      query.data.filter((payment) => payment.status === 'verified').map((payment) => payment.id)
+    );
+    const previous = knownVerified.current;
+    knownVerified.current = verified;
+
+    if (previous && [...verified].some((id) => !previous.has(id))) {
+      void invalidateAccessQueries();
+    }
+  }, [query.data]);
 
   // Tab and stack screens stay mounted, so coming back to a screen would
   // otherwise show the status the admin had already changed. The first focus

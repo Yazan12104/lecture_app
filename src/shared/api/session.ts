@@ -12,15 +12,23 @@ let pendingSignOut: Promise<void> | null = null;
 export function signOut(): Promise<void> {
   if (pendingSignOut) return pendingSignOut;
 
-  const token = getSession()?.token;
+  const session = getSession();
+  const token = session?.token;
+  const refreshToken = session?.refreshToken;
 
   // clearSession emits synchronously before awaiting storage cleanup, so the
   // navigator leaves the authenticated stack right away.
   const cleanup = clearSession();
 
-  if (token) {
+  // Either token is enough for the server to end the session, so this still
+  // works when the access token has already expired.
+  if (token || refreshToken) {
     void api
-      .post('/auth/logout', undefined, { token, timeoutMs: 8000 })
+      .post(
+        '/auth/logout',
+        refreshToken ? { refresh_token: refreshToken } : undefined,
+        { token: token ?? null, skipRefresh: true, timeoutMs: 8000 }
+      )
       .catch(() => {
         // The local session is already gone; an expired token needs no revoke.
       });

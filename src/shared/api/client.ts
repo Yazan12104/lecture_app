@@ -1,6 +1,7 @@
 import { env } from '@/shared/config/env';
 
 import { ApiError, type ApiErrorCode } from './errors';
+import { tokenExpiresAt } from './tokenExpiry';
 
 type QueryValue = string | number | boolean | undefined | null;
 
@@ -16,9 +17,16 @@ export type RequestOptions = {
   timeoutMs?: number;
   /** Explicit bearer token for calls made after the local session is cleared. */
   token?: string | null;
+  /** Never renew the session for this call (the renewal call itself, logout). */
+  skipRefresh?: boolean;
 };
 
+/** Internal: set on the single repeat made after a renewal. */
+type InternalOptions = RequestOptions & { retried?: boolean };
+
 let getToken: (() => string | null) | null = null;
+let getRefreshToken: (() => string | null) | null = null;
+let onTokenRefreshed: ((token: string) => Promise<void> | void) | null = null;
 let onUnauthorized: (() => void) | null = null;
 let onRejected: (() => void) | null = null;
 
@@ -28,11 +36,17 @@ let onRejected: (() => void) | null = null;
  */
 export function configureApiAuth(handlers: {
   token?: () => string | null;
+  /** The refresh token of the signed-in session, if it has one. */
+  refreshToken?: () => string | null;
+  /** The server issued a new access token for the session: store it. */
+  tokenRefreshed?: (token: string) => Promise<void> | void;
   unauthorized?: () => void;
   /** The server answered ACCOUNT_REJECTED (login or any authenticated call). */
   rejected?: () => void;
 }) {
   getToken = handlers.token ?? null;
+  getRefreshToken = handlers.refreshToken ?? null;
+  onTokenRefreshed = handlers.tokenRefreshed ?? null;
   onUnauthorized = handlers.unauthorized ?? null;
   onRejected = handlers.rejected ?? null;
 }
@@ -101,9 +115,134 @@ function mapServerCode(code: string | undefined): ApiErrorCode {
   return serverCodes[code] ?? 'HTTP';
 }
 
+// ---- renewing the session --------------------------------------------------
+//
+// The access token lasts an hour. Instead of signing the student out when it
+// ends, the app trades its refresh token for a new one (POST /auth/refresh).
+// The server allows only a few of these per hour and ends the session beyond
+// that, so the app asks as rarely as it can:
+//  - one renewal at a time, shared by every request that needs it;
+//  - a request that finds the token already replaced just uses the new one;
+//  - the "about to expire" check is skipped for a while after a renewal, so a
+//    phone with a wrong clock cannot ask over and over;
+//  - a lost answer is retried (the server hands back the same token for a
+//    retry within a minute and does not count it).
+// Only a clear "no" from the server signs the student out. A network failure
+// never does.
+
+const REFRESH_ATTEMPTS = 3;
+const REFRESH_RETRY_DELAYS_MS = [800, 2000];
+const REFRESH_TIMEOUT_MS = 15_000;
+/** Renew in advance when the token has less than this left. */
+const EXPIRY_MARGIN_MS = 60_000;
+/** No advance renewal this soon after the last one. */
+const ADVANCE_RENEWAL_PAUSE_MS = 10 * 60_000;
+
+let renewal: Promise<string> | null = null;
+let lastRenewalAt = 0;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+type RefreshEnvelope = { data?: { token?: string } };
+
+function isTransient(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.code === 'NETWORK' ||
+      error.code === 'TIMEOUT' ||
+      (error.status !== undefined && error.status >= 500))
+  );
+}
+
+function isRefreshLimit(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.status !== 429) return false;
+  const details = error.details as { code?: string } | null;
+  return details?.code === 'REFRESH_LIMIT';
+}
+
+async function requestNewAccessToken(): Promise<string> {
+  const refreshToken = getRefreshToken?.();
+  if (!refreshToken) {
+    throw new ApiError('Unauthorized', { code: 'UNAUTHORIZED', status: 401 });
+  }
+
+  let lastError: unknown;
+
+  for (let attempt = 0; attempt < REFRESH_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await request<RefreshEnvelope>('/auth/refresh', {
+        method: 'POST',
+        body: { refresh_token: refreshToken },
+        auth: false,
+        skipRefresh: true,
+        timeoutMs: REFRESH_TIMEOUT_MS,
+      });
+
+      const token = response.data?.token;
+      if (!token) throw new ApiError('Invalid refresh response', { code: 'PARSE' });
+
+      await onTokenRefreshed?.(token);
+      lastRenewalAt = Date.now();
+      return token;
+    } catch (error) {
+      lastError = error;
+
+      if (!isTransient(error)) {
+        // The server answered. A dead or rejected refresh token already ended
+        // the session inside `request` (401 / ACCOUNT_REJECTED); the hourly
+        // limit is the one other answer that ends it.
+        if (isRefreshLimit(error)) onUnauthorized?.();
+        throw error;
+      }
+
+      const delay = REFRESH_RETRY_DELAYS_MS[attempt];
+      if (delay !== undefined) await sleep(delay);
+    }
+  }
+
+  throw lastError;
+}
+
+/** Renews the session once, however many requests ask at the same time. */
+function renewSession(): Promise<string> {
+  renewal ??= requestNewAccessToken().finally(() => {
+    renewal = null;
+  });
+  return renewal;
+}
+
+function canRenew(options: InternalOptions): boolean {
+  return (
+    options.auth !== false &&
+    options.token === undefined &&
+    options.skipRefresh !== true &&
+    Boolean(getRefreshToken?.())
+  );
+}
+
+/** The token a request should carry, renewing it first if it is about to expire. */
+async function currentToken(options: InternalOptions): Promise<string | null> {
+  const token = options.token !== undefined ? options.token : (getToken?.() ?? null);
+  if (!token || !canRenew(options)) return token;
+
+  const expiresAt = tokenExpiresAt(token);
+  const dueSoon = expiresAt !== null && expiresAt - Date.now() < EXPIRY_MARGIN_MS;
+  const paused = Date.now() - lastRenewalAt < ADVANCE_RENEWAL_PAUSE_MS;
+  if (!dueSoon || paused) return token;
+
+  try {
+    return await renewSession();
+  } catch (error) {
+    // Could not renew in advance: try with the token we have. If the server
+    // really refuses it, the 401 path below renews again (or ends the session).
+    if (isTransient(error)) return token;
+    throw error;
+  }
+}
+
 async function request<T>(
   path: string,
-  options: RequestOptions = {}
+  options: InternalOptions = {}
 ): Promise<T> {
   const {
     method = 'GET',
@@ -112,8 +251,11 @@ async function request<T>(
     signal: externalSignal,
     auth = true,
     timeoutMs = env.requestTimeoutMs,
-    token: explicitToken,
   } = options;
+
+  // Resolved before the timer starts: renewing the session must not eat into
+  // this request's own time limit.
+  const usedToken = auth ? await currentToken(options) : null;
 
   const url = buildUrl(path, query);
   const controller = new AbortController();
@@ -135,10 +277,7 @@ async function request<T>(
     headers['Content-Type'] = 'application/json';
   }
 
-  if (auth) {
-    const token = explicitToken !== undefined ? explicitToken : getToken?.();
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+  if (usedToken) headers.Authorization = `Bearer ${usedToken}`;
 
   try {
     const response = await fetch(url, {
@@ -157,6 +296,14 @@ async function request<T>(
     const payload = text ? parseJson(text) : null;
 
     if (response.status === 401) {
+      // The access token ended (or was replaced by a newer one). Renew the
+      // session and repeat the request once, instead of signing the student out.
+      if (usedToken && !options.retried && canRenew(options)) {
+        const latest = getToken?.() ?? null;
+        if (!latest || latest === usedToken) await renewSession();
+        return await request<T>(path, { ...options, retried: true });
+      }
+
       onUnauthorized?.();
       throw new ApiError('Unauthorized', {
         code: 'UNAUTHORIZED',

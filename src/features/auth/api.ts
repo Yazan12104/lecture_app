@@ -34,7 +34,7 @@ export type RegisterInput = {
   universityCard: UniversityCard;
 };
 
-type LoginPayload = StudentUser & { token: string };
+type LoginPayload = StudentUser & { token: string; refresh_token?: string };
 
 /**
  * Accounts are stored in the canonical local form (09XXXXXXXX), so a Syrian
@@ -54,8 +54,8 @@ export async function loginStudent(input: LoginInput): Promise<AuthSession> {
     { auth: false }
   );
 
-  const { token, ...user } = response.data;
-  return { token, user };
+  const { token, refresh_token: refreshToken, ...user } = response.data;
+  return { token, refreshToken, user };
 }
 
 export async function registerStudent(

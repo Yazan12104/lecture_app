@@ -25,6 +25,8 @@ type StudyMaterialResponse = {
   id: string;
   title: string;
   is_locked: boolean;
+  /** True once this student may open it (free, or bought and approved). */
+  can_access?: boolean;
   file_url: string | null;
 };
 
@@ -80,8 +82,13 @@ export async function getMaterialFileUrl(
 
   const material = response.data;
   if (!material) throw new PdfUnavailableError('missing');
-  if (material.is_locked) throw new PdfUnavailableError('locked');
-  if (!material.file_url) throw new PdfUnavailableError('missing');
+  // `is_locked` describes the item for everyone; it stays true after a student
+  // buys it. Whether *this* student may open it is `can_access`, and the server
+  // only sends a `file_url` when they may.
+  if (!material.file_url) {
+    const lockedForStudent = material.is_locked && material.can_access !== true;
+    throw new PdfUnavailableError(lockedForStudent ? 'locked' : 'missing');
+  }
 
   return resolveFileUrl(material.file_url);
 }

@@ -34,6 +34,19 @@ function shouldRetry(failureCount: number, error: unknown): boolean {
   return failureCount < 1;
 }
 
+/**
+ * Marks the cached subject content as stale (and refetches what is on screen).
+ * Call it when the student's access changed on the server, for example an admin
+ * approved a payment: every cached list still says `can_access: false`.
+ */
+export function invalidateAccessQueries() {
+  return queryClient.invalidateQueries({
+    predicate: ({ queryKey }) =>
+      queryKey[0] === 'catalog' &&
+      (queryKey[1] === 'subject-content' || queryKey[1] === 'section-content'),
+  });
+}
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

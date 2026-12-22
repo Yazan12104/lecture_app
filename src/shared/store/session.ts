@@ -123,7 +123,21 @@ export async function setSession(next: AuthSession) {
  */
 export async function updateSessionUser(user: StudentUser) {
   if (!session || session.user.id !== user.id) return;
-  await setSession({ token: session.token, user });
+  await setSession({ ...session, user });
+}
+
+/**
+ * Stores the access token the server just issued for this session. The
+ * refresh token and the account stay as they are. No-op if the session was
+ * cleared while the request was in flight.
+ */
+export async function replaceAccessToken(token: string) {
+  if (!session) return;
+  await setSession({ ...session, token });
+}
+
+export function getRefreshToken() {
+  return session?.refreshToken ?? null;
 }
 
 export async function clearSession() {
