@@ -1,9 +1,12 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   Platform,
+  Pressable,
   StyleSheet,
   View,
 } from 'react-native';
@@ -12,17 +15,26 @@ import type { WebViewMessageEvent } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  BottomSheet,
+  Button,
   ErrorState,
   Header,
   IconButton,
   Screen,
   Text,
+  TextField,
 } from '@/shared/components';
 import {
   readReadingProgress,
   writeReadingProgress,
 } from '@/shared/store/readingProgress';
-import { spacing, useThemedStyles, type ThemeColors } from '@/shared/theme';
+import {
+  radii,
+  shadows,
+  spacing,
+  useThemedStyles,
+  type ThemeColors,
+} from '@/shared/theme';
 import type { PdfContentType } from '@/shared/types';
 
 import { readerCopy } from '../copy';
@@ -46,6 +58,13 @@ type ViewerMessage = {
   type?: string;
   message?: string;
   ratio?: number;
+  page?: number;
+  pages?: number;
+};
+
+type PageInfo = {
+  current: number;
+  total: number;
 };
 
 /**
@@ -85,6 +104,10 @@ export function PdfViewerScreen({
   const [directoryUri, setDirectoryUri] = useState<string | null>(null);
   const [errorReason, setErrorReason] =
     useState<PdfUnavailableError['reason']>('network');
+  const [pageInfo, setPageInfo] = useState<PageInfo>({ current: 1, total: 0 });
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const [pageInput, setPageInput] = useState('');
+  const [pageError, setPageError] = useState('');
 
   const kind: ReaderMaterialKind = materialKindForType(type);
   const isWeb = Platform.OS === 'web';
@@ -200,6 +223,30 @@ export function PdfViewerScreen({
 
     if (message.type === 'ready') {
       setPhase('ready');
+      setPageInfo({
+        current:
+          typeof message.page === 'number' && message.page > 0
+            ? Math.trunc(message.page)
+            : 1,
+        total:
+          typeof message.pages === 'number' && message.pages > 0
+            ? Math.trunc(message.pages)
+            : 0,
+      });
+      return;
+    }
+
+    if (message.type === 'page') {
+      setPageInfo((current) => ({
+        current:
+          typeof message.page === 'number' && message.page > 0
+            ? Math.trunc(message.page)
+            : current.current,
+        total:
+          typeof message.pages === 'number' && message.pages > 0
+            ? Math.trunc(message.pages)
+            : current.total,
+      }));
       return;
     }
 
@@ -229,6 +276,37 @@ export function PdfViewerScreen({
     );
   };
 
+  const openPageJump = () => {
+    if (pageInfo.total < 2) return;
+    setPageInput('');
+    setPageError('');
+    setJumpOpen(true);
+  };
+
+  const closePageJump = () => {
+    setJumpOpen(false);
+    setPageError('');
+    Keyboard.dismiss();
+  };
+
+  const submitPageJump = () => {
+    const target = Number.parseInt(pageInput.trim(), 10);
+    if (
+      !Number.isFinite(target) ||
+      target < 1 ||
+      target > pageInfo.total
+    ) {
+      setPageError(readerCopy.invalidPage(pageInfo.total));
+      return;
+    }
+
+    webViewRef.current?.injectJavaScript(
+      `window.__pdfGoToPage && window.__pdfGoToPage(${target}); true;`
+    );
+    setPageInfo((current) => ({ ...current, current: target }));
+    closePageJump();
+  };
+
   const retry = () => {
     setPhase('loading');
     setProgress(0);
@@ -237,6 +315,9 @@ export function PdfViewerScreen({
     setErrorReason('network');
     restoredRef.current = false;
     setStoredRatio(latestRatioRef.current);
+    setPageInfo({ current: 1, total: 0 });
+    setJumpOpen(false);
+    setPageError('');
     setAttempt((value) => value + 1);
   };
 
@@ -284,73 +365,165 @@ export function PdfViewerScreen({
   }
 
   return (
-    <Screen style={styles.screen}>
-      <ScreenCaptureGuard />
-      <Header
-        title={title ?? readerCopy.fallbackTitle}
-        onBack={() => navigation.goBack()}
-        right={
-          <IconButton
-            icon="refresh-outline"
-            label={readerCopy.rotate}
-            tone="onDark"
-            disabled={phase !== 'ready'}
-            onPress={rotate}
-          />
-        }
-      />
-
-      <View style={[styles.body, { paddingBottom: insets.bottom }]}>
-        {phase === 'error' ? (
-          <View style={styles.errorWrap}>
-            <ErrorState
-              title={errorContent.title}
-              body={errorContent.body}
-              onRetry={errorContent.retry}
+    <>
+      <Screen style={styles.screen}>
+        <ScreenCaptureGuard />
+        <Header
+          title={title ?? readerCopy.fallbackTitle}
+          onBack={() => navigation.goBack()}
+          right={
+            <IconButton
+              icon="refresh-outline"
+              label={readerCopy.rotate}
+              tone="onDark"
+              disabled={phase !== 'ready'}
+              onPress={rotate}
             />
-          </View>
-        ) : (
-          <>
-            {uri && directoryUri ? (
-              <WebView<object>
-                ref={webViewRef}
-                source={{ uri }}
-                originWhitelist={['*']}
-                javaScriptEnabled
-                domStorageEnabled={false}
-                allowFileAccess
-                allowFileAccessFromFileURLs
-                allowUniversalAccessFromFileURLs
-                allowingReadAccessToURL={directoryUri}
-                setBuiltInZoomControls
-                setDisplayZoomControls={false}
-                bounces={false}
-                overScrollMode="never"
-                onMessage={handleMessage}
-                onError={() => {
-                  setErrorReason('network');
-                  setPhase('error');
-                }}
-                style={styles.webView}
-              />
-            ) : null}
+          }
+        />
 
-            {phase === 'loading' ? (
-              <View style={styles.overlay}>
-                <ActivityIndicator size="large" color={colors.primaryStrong} />
-                <Text
-                  variant="bodyStrong"
-                  color={colors.textMuted}
-                  align="center"
+        <View style={[styles.body, { paddingBottom: insets.bottom }]}>
+          {phase === 'error' ? (
+            <View style={styles.errorWrap}>
+              <ErrorState
+                title={errorContent.title}
+                body={errorContent.body}
+                onRetry={errorContent.retry}
+              />
+            </View>
+          ) : (
+            <>
+              {uri && directoryUri ? (
+                <WebView<object>
+                  ref={webViewRef}
+                  source={{ uri }}
+                  originWhitelist={['*']}
+                  javaScriptEnabled
+                  domStorageEnabled={false}
+                  allowFileAccess
+                  allowFileAccessFromFileURLs
+                  allowUniversalAccessFromFileURLs
+                  allowingReadAccessToURL={directoryUri}
+                  setBuiltInZoomControls
+                  setDisplayZoomControls={false}
+                  bounces={false}
+                  overScrollMode="never"
+                  onMessage={handleMessage}
+                  onError={() => {
+                    setErrorReason('network');
+                    setPhase('error');
+                  }}
+                  style={styles.webView}
+                />
+              ) : null}
+
+              {phase === 'loading' ? (
+                <View style={styles.overlay}>
+                  <ActivityIndicator
+                    size="large"
+                    color={colors.primaryStrong}
+                  />
+                  <Text
+                    variant="bodyStrong"
+                    color={colors.textMuted}
+                    align="center"
+                  >
+                    {loadingLabel}
+                  </Text>
+                </View>
+              ) : null}
+
+              {phase === 'ready' && pageInfo.total > 0 ? (
+                <View
+                  pointerEvents="box-none"
+                  style={[
+                    styles.pageIndicatorWrap,
+                    { bottom: insets.bottom + spacing.lg },
+                  ]}
                 >
-                  {loadingLabel}
-                </Text>
-              </View>
-            ) : null}
-          </>
-        )}
-      </View>
-    </Screen>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={readerCopy.pageOf(
+                      pageInfo.current,
+                      pageInfo.total
+                    )}
+                    accessibilityHint={
+                      pageInfo.total > 1
+                        ? readerCopy.jumpToPageHint(
+                            pageInfo.current,
+                            pageInfo.total
+                          )
+                        : undefined
+                    }
+                    accessibilityState={{ disabled: pageInfo.total < 2 }}
+                    disabled={pageInfo.total < 2}
+                    hitSlop={8}
+                    onPress={openPageJump}
+                    style={({ pressed }) => [
+                      styles.pageIndicator,
+                      pressed && styles.pageIndicatorPressed,
+                    ]}
+                  >
+                    <Ionicons
+                      name="document-text-outline"
+                      size={16}
+                      color={colors.text}
+                    />
+                    <Text variant="label" color={colors.text}>
+                      {readerCopy.pageOf(
+                        pageInfo.current,
+                        pageInfo.total
+                      )}
+                    </Text>
+                    {pageInfo.total > 1 ? (
+                      <Ionicons
+                        name="chevron-up-outline"
+                        size={14}
+                        color={colors.textMuted}
+                      />
+                    ) : null}
+                  </Pressable>
+                </View>
+              ) : null}
+            </>
+          )}
+        </View>
+      </Screen>
+
+      <BottomSheet
+        visible={jumpOpen}
+        onClose={closePageJump}
+        title={readerCopy.jumpToPageTitle}
+      >
+        <View style={styles.jumpSheet}>
+          <TextField
+            label={readerCopy.pageNumberLabel}
+            value={pageInput}
+            onChangeText={(value) => {
+              setPageInput(value.replace(/[^0-9]/g, ''));
+              if (pageError) setPageError('');
+            }}
+            keyboardType="number-pad"
+            returnKeyType="go"
+            autoFocus
+            maxLength={String(Math.max(pageInfo.total, 1)).length}
+            hint={
+              pageError
+                ? undefined
+                : readerCopy.pageNumberHint(pageInfo.total)
+            }
+            error={pageError || undefined}
+            onSubmitEditing={submitPageJump}
+            icon="document-text-outline"
+          />
+          <Button
+            label={readerCopy.jumpAction}
+            onPress={submitPageJump}
+            fullWidth
+          />
+        </View>
+      </BottomSheet>
+    </>
   );
 }
 
@@ -378,6 +551,31 @@ const createStyles = (colors: ThemeColors) =>
       gap: spacing.md,
       padding: spacing.xxl,
       backgroundColor: colors.surfaceSunken,
+    },
+    pageIndicatorWrap: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      alignItems: 'center',
+    },
+    pageIndicator: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      minHeight: 44,
+      paddingHorizontal: spacing.md,
+      borderRadius: radii.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      ...shadows.md,
+    },
+    pageIndicatorPressed: {
+      opacity: 0.85,
+    },
+    jumpSheet: {
+      gap: spacing.md,
+      paddingBottom: spacing.sm,
     },
     errorWrap: {
       flex: 1,

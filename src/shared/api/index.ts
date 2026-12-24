@@ -1,4 +1,9 @@
-export { api, configureApiAuth, type RequestOptions } from './client';
+export {
+  abortPendingRequests,
+  api,
+  configureApiAuth,
+  type RequestOptions,
+} from './client';
 export { ApiError, toApiError, type ApiErrorCode } from './errors';
 export { clearPersistedCache, persistOptions } from './persister';
 export {

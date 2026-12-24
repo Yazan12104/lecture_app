@@ -30,6 +30,15 @@ let onTokenRefreshed: ((token: string) => Promise<void> | void) | null = null;
 let onUnauthorized: (() => void) | null = null;
 let onRejected: (() => void) | null = null;
 
+/** Requests currently on the wire; sign-out aborts them to avoid stale 401s. */
+const activeRequests = new Set<AbortController>();
+
+/** Abort every in-flight API request (used when signing out). */
+export function abortPendingRequests(): void {
+  for (const controller of activeRequests) controller.abort();
+  activeRequests.clear();
+}
+
 /**
  * Wired in Phase C when the session store owns real tokens.
  * Keeping it here now means no screen or hook imports the store directly.
@@ -169,6 +178,12 @@ async function requestNewAccessToken(): Promise<string> {
   let lastError: unknown;
 
   for (let attempt = 0; attempt < REFRESH_ATTEMPTS; attempt += 1) {
+    // Signing out clears the refresh token first; never keep retrying a
+    // renewal for a session that no longer exists.
+    if (getRefreshToken?.() !== refreshToken) {
+      throw new ApiError('Unauthorized', { code: 'UNAUTHORIZED', status: 401 });
+    }
+
     try {
       const response = await request<RefreshEnvelope>('/auth/refresh', {
         method: 'POST',
@@ -186,6 +201,12 @@ async function requestNewAccessToken(): Promise<string> {
       return token;
     } catch (error) {
       lastError = error;
+
+      // The session was signed out while this renewal was running (the
+      // request above was aborted on purpose): stop instead of retrying.
+      if (getRefreshToken?.() !== refreshToken) {
+        throw new ApiError('Unauthorized', { code: 'UNAUTHORIZED', status: 401 });
+      }
 
       if (!isTransient(error)) {
         // The server answered. A dead or rejected refresh token already ended
@@ -259,6 +280,7 @@ async function request<T>(
 
   const url = buildUrl(path, query);
   const controller = new AbortController();
+  activeRequests.add(controller);
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   const abortFromCaller = () => controller.abort();
@@ -348,6 +370,7 @@ async function request<T>(
     });
   } finally {
     clearTimeout(timeout);
+    activeRequests.delete(controller);
     externalSignal?.removeEventListener('abort', abortFromCaller);
   }
 }

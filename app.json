@@ -32,7 +32,15 @@
           "microphonePermission": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "نحتاج الوصول إلى صورك لاختيار صورة بطاقة الجامعة.",
+          "savePhotosPermission": "نسمح بحفظ رمز الدفع في معرض الصور.",
+          "granularPermissions": ["photo"]
+        }
+      ]
     ],
     "extra": {
       "eas": {

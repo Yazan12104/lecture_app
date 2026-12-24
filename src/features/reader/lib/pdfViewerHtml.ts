@@ -17,9 +17,44 @@ export const PDF_VIEWER_HTML = `<!doctype html>
 <style>
   html, body { margin: 0; padding: 0; background: #eef0f5; }
   body { -webkit-tap-highlight-color: transparent; }
-  #pages { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; }
+  #pages { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 12px 76px; }
   .page { position: relative; background: #ffffff; box-shadow: 0 2px 10px rgba(16, 26, 48, 0.18); }
   .page canvas { display: block; width: 100%; height: 100%; }
+  #scrollbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 22px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: opacity 0.15s ease;
+  }
+  #scrollbar.visible { opacity: 1; pointer-events: auto; }
+  #scrollbarTrack {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 999px;
+    background: rgba(16, 26, 48, 0.12);
+  }
+  #scrollbarThumb {
+    position: absolute;
+    top: 10px;
+    right: 7px;
+    width: 6px;
+    border-radius: 999px;
+    background: rgba(16, 26, 48, 0.42);
+    box-shadow: 0 1px 3px rgba(16, 26, 48, 0.18);
+    will-change: transform, height;
+  }
+  #scrollbar.dragging #scrollbarThumb { background: rgba(91, 96, 192, 0.8); }
   #status {
     position: fixed;
     inset: 0;
@@ -53,6 +88,10 @@ export const PDF_VIEWER_HTML = `<!doctype html>
 <body>
 <div id="status"><div id="spinner"></div><div id="statusText">جارٍ تجهيز الملف…</div></div>
 <div id="pages"></div>
+<div id="scrollbar" role="scrollbar" aria-orientation="vertical" aria-label="شريط التمرير">
+  <div id="scrollbarTrack"></div>
+  <div id="scrollbarThumb"></div>
+</div>
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
 <script>
@@ -61,10 +100,15 @@ export const PDF_VIEWER_HTML = `<!doctype html>
 
   var MAX_CANVAS_PIXELS = 8000000;
   var PAGE_GAP = 12;
+  var SCROLLBAR_INSET = 10;
 
   var statusEl = document.getElementById('status');
   var statusTextEl = document.getElementById('statusText');
   var pagesEl = document.getElementById('pages');
+  var scrollbarEl = document.getElementById('scrollbar');
+  var scrollbarThumbEl = document.getElementById('scrollbarThumb');
+  var scrollbarMetrics = { top: SCROLLBAR_INSET, trackHeight: 0, thumbHeight: 0 };
+  var scrollbarDrag = null;
 
   var pageProxies = [];
   var entries = [];
@@ -72,6 +116,8 @@ export const PDF_VIEWER_HTML = `<!doctype html>
   var rotation = 0;
   var layoutWidth = 0;
   var resizeTimer = null;
+  var currentPageIndex = 0;
+  var pageTimer = null;
 
   function post(payload) {
     try {
@@ -84,6 +130,7 @@ export const PDF_VIEWER_HTML = `<!doctype html>
   }
 
   function fail(message) {
+    scrollbarEl.classList.remove('visible');
     statusEl.className = 'error';
     statusEl.style.display = 'flex';
     statusTextEl.textContent = message;
@@ -113,13 +160,155 @@ export const PDF_VIEWER_HTML = `<!doctype html>
   function restoreScroll(ratio) {
     var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     window.scrollTo(0, Math.round(max * ratio));
+    updateCurrentPage(true);
+    updateScrollbar();
   }
+
+  function updateScrollbar() {
+    if (entries.length === 0) {
+      scrollbarEl.classList.remove('visible');
+      return;
+    }
+
+    var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+    var scrollHeight = document.documentElement.scrollHeight;
+    var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    var maxScroll = Math.max(0, scrollHeight - viewportHeight);
+    var trackHeight = Math.max(0, viewportHeight - SCROLLBAR_INSET * 2);
+    if (trackHeight <= 0) return;
+
+    var thumbHeight = Math.max(
+      36,
+      Math.min(trackHeight, trackHeight * (scrollHeight > 0 ? viewportHeight / scrollHeight : 1))
+    );
+    var travel = Math.max(1, trackHeight - thumbHeight);
+    var progress = maxScroll > 0 ? Math.min(Math.max(scrollTop / maxScroll, 0), 1) : 0;
+
+    scrollbarMetrics = { top: SCROLLBAR_INSET, trackHeight: trackHeight, thumbHeight: thumbHeight };
+    scrollbarThumbEl.style.height = Math.round(thumbHeight) + 'px';
+    scrollbarThumbEl.style.transform = 'translateY(' + Math.round(progress * travel) + 'px)';
+    scrollbarEl.setAttribute('aria-valuemin', '0');
+    scrollbarEl.setAttribute('aria-valuemax', '100');
+    scrollbarEl.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    scrollbarEl.classList.add('visible');
+  }
+
+  function scrollFromScrollbar(clientY) {
+    if (!scrollbarDrag || entries.length === 0) return;
+
+    var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - viewportHeight);
+    var travel = Math.max(1, scrollbarMetrics.trackHeight - scrollbarMetrics.thumbHeight);
+    var relative = clientY - scrollbarMetrics.top - scrollbarDrag.offsetY;
+    var ratio = Math.min(Math.max(relative / travel, 0), 1);
+    window.scrollTo(0, Math.round(maxScroll * ratio));
+    updateScrollbar();
+  }
+
+  function startScrollbarDrag(clientY) {
+    updateScrollbar();
+    if (scrollbarMetrics.trackHeight <= 0) return;
+
+    var thumbRect = scrollbarThumbEl.getBoundingClientRect();
+    var grabbedThumb = clientY >= thumbRect.top && clientY <= thumbRect.bottom;
+    scrollbarDrag = {
+      offsetY: grabbedThumb ? clientY - thumbRect.top : scrollbarMetrics.thumbHeight / 2,
+    };
+    scrollbarEl.classList.add('dragging');
+    scrollFromScrollbar(clientY);
+  }
+
+  function endScrollbarDrag() {
+    scrollbarDrag = null;
+    scrollbarEl.classList.remove('dragging');
+  }
+
+  scrollbarEl.addEventListener('touchstart', function (event) {
+    if (!event.touches || event.touches.length === 0) return;
+    event.preventDefault();
+    startScrollbarDrag(event.touches[0].clientY);
+  }, { passive: false });
+  scrollbarEl.addEventListener('touchmove', function (event) {
+    if (!scrollbarDrag || !event.touches || event.touches.length === 0) return;
+    event.preventDefault();
+    scrollFromScrollbar(event.touches[0].clientY);
+  }, { passive: false });
+  scrollbarEl.addEventListener('touchend', endScrollbarDrag);
+  scrollbarEl.addEventListener('touchcancel', endScrollbarDrag);
+
+  scrollbarEl.addEventListener('mousedown', function (event) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    startScrollbarDrag(event.clientY);
+  });
+  window.addEventListener('mousemove', function (event) {
+    if (!scrollbarDrag) return;
+    event.preventDefault();
+    scrollFromScrollbar(event.clientY);
+  });
+  window.addEventListener('mouseup', function () {
+    if (!scrollbarDrag) return;
+    endScrollbarDrag();
+  });
 
   // The React Native screen injects the saved position once the document is
   // ready, so a reopened file continues where the student stopped.
   window.__pdfRestore = function (ratio) {
     if (typeof ratio !== 'number' || ratio <= 0) return;
     restoreScroll(Math.min(Math.max(ratio, 0), 1));
+  };
+
+  // The current page is the one crossing a reading line near the top of the
+  // screen (or the nearest one when that line falls in a gap). The first and
+  // last pages win at the edges so short pages can still become current.
+  function updateCurrentPage(force) {
+    if (entries.length === 0) return;
+
+    var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+    var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - viewportHeight);
+    var bestIndex = currentPageIndex;
+
+    if (scrollTop <= 2) {
+      bestIndex = 0;
+    } else if (maxScroll > 0 && scrollTop >= maxScroll - 2) {
+      bestIndex = entries.length - 1;
+    } else {
+      var line = viewportHeight * 0.25;
+      var bestDistance = Infinity;
+      for (var i = 0; i < entries.length; i++) {
+        var rect = entries[i].canvas.parentNode.getBoundingClientRect();
+        if (rect.top <= line && rect.bottom > line) {
+          bestIndex = i;
+          bestDistance = -1;
+          break;
+        }
+        var distance = rect.top > line ? rect.top - line : line - rect.bottom;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIndex = i;
+        }
+      }
+    }
+
+    if (!force && bestIndex === currentPageIndex) return;
+    currentPageIndex = bestIndex;
+    post({ type: 'page', page: bestIndex + 1, pages: entries.length });
+  }
+
+  window.__pdfGoToPage = function (pageNumber) {
+    if (entries.length === 0) return;
+    var numeric = Number(pageNumber);
+    if (!isFinite(numeric)) return;
+
+    var index = Math.min(Math.max(Math.floor(numeric), 1), entries.length) - 1;
+    var holder = entries[index].canvas.parentNode;
+    var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    var top = holder.getBoundingClientRect().top + scrollTop - PAGE_GAP;
+    window.scrollTo(0, Math.max(0, Math.round(top)));
+    currentPageIndex = index;
+    updateCurrentPage(true);
+    updateScrollbar();
   };
 
   function renderEntry(entry) {
@@ -221,6 +410,7 @@ export const PDF_VIEWER_HTML = `<!doctype html>
     });
 
     observePages();
+    updateScrollbar();
   }
 
   function rotate() {
@@ -248,6 +438,8 @@ export const PDF_VIEWER_HTML = `<!doctype html>
       entries.forEach(function (entry) {
         if (entry.renderedAt > 0) renderEntry(entry);
       });
+      updateCurrentPage(false);
+      updateScrollbar();
     }, 250);
   }
 
@@ -261,6 +453,13 @@ export const PDF_VIEWER_HTML = `<!doctype html>
   var progressTimer = null;
   var lastPostedProgress = -1;
   window.addEventListener('scroll', function () {
+    updateScrollbar();
+    if (!pageTimer) {
+      pageTimer = setTimeout(function () {
+        pageTimer = null;
+        updateCurrentPage(false);
+      }, 120);
+    }
     if (progressTimer) return;
     progressTimer = setTimeout(function () {
       progressTimer = null;
@@ -372,7 +571,7 @@ export const PDF_VIEWER_HTML = `<!doctype html>
         pageProxies = pages;
         layoutPages();
         statusEl.style.display = 'none';
-        post({ type: 'ready', pages: pages.length });
+        post({ type: 'ready', pages: pages.length, page: 1 });
       }).catch(function () {
         fail('تعذر قراءة ملف PDF.');
       });

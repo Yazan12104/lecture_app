@@ -1,41 +1,52 @@
 import { clearSession, getSession } from '@/shared/store/session';
 
-import { api } from './client';
+import { abortPendingRequests, api } from './client';
 
-let pendingSignOut: Promise<void> | null = null;
+/** Sessions whose revoke request is already in flight. */
+const revokingSessions = new Set<string>();
 
 /**
  * Clear the local session immediately so sign-out never waits on a slow
- * network. Revoking the token on the backend stays best effort in the
- * background, using the token captured before the session is cleared.
+ * network. Revoking the token on the backend is a single best-effort request
+ * per session, using the tokens captured before the session is cleared.
+ *
+ * Repeated taps find no session after the first call, and `revokingSessions`
+ * guarantees the same session can never send two logout requests.
  */
 export function signOut(): Promise<void> {
-  if (pendingSignOut) return pendingSignOut;
-
   const session = getSession();
-  const token = session?.token;
-  const refreshToken = session?.refreshToken;
+  const token = session?.token ?? null;
+  const refreshToken = session?.refreshToken ?? null;
 
   // clearSession emits synchronously before awaiting storage cleanup, so the
   // navigator leaves the authenticated stack right away.
   const cleanup = clearSession();
 
-  // Either token is enough for the server to end the session, so this still
-  // works when the access token has already expired.
-  if (token || refreshToken) {
-    void api
-      .post(
-        '/auth/logout',
-        refreshToken ? { refresh_token: refreshToken } : undefined,
-        { token: token ?? null, skipRefresh: true, timeoutMs: 8000 }
-      )
-      .catch(() => {
-        // The local session is already gone; an expired token needs no revoke.
-      });
+  if (session && (token || refreshToken)) {
+    const key = refreshToken ?? token;
+    if (key && !revokingSessions.has(key)) {
+      revokingSessions.add(key);
+      // Stop other calls (including a token refresh) from racing the revoke
+      // and logging avoidable 401/4XX responses afterwards.
+      abortPendingRequests();
+
+      // Either token is enough for the server to end the session, so this
+      // still works when the access token has already expired. The request is
+      // fire-and-forget: the local session is already gone.
+      void api
+        .post(
+          '/auth/logout',
+          refreshToken ? { refresh_token: refreshToken } : undefined,
+          { token, skipRefresh: true, timeoutMs: 8000 }
+        )
+        .catch(() => {
+          // A failed revoke must never block or undo local sign-out.
+        })
+        .finally(() => {
+          revokingSessions.delete(key);
+        });
+    }
   }
 
-  pendingSignOut = cleanup.finally(() => {
-    pendingSignOut = null;
-  });
-  return pendingSignOut;
+  return cleanup;
 }

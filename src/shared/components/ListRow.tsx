@@ -22,6 +22,7 @@ type ListRowProps = {
   showChevron?: boolean;
   last?: boolean;
   destructive?: boolean;
+  disabled?: boolean;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
@@ -35,6 +36,7 @@ export function ListRow({
   showChevron = Boolean(onPress),
   last = false,
   destructive = false,
+  disabled = false,
   accessibilityLabel,
   style,
 }: ListRowProps) {
@@ -77,11 +79,14 @@ export function ListRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
         !last && styles.divider,
-        pressed && styles.pressed,
+        pressed && !disabled && styles.pressed,
+        disabled && styles.disabled,
         style,
       ]}
     >
@@ -111,5 +116,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     pressed: {
       backgroundColor: colors.surfaceMuted,
+    },
+    disabled: {
+      opacity: 0.55,
     },
   })

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +23,7 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
   const { colors, styles } = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const session = useSession();
+  const [signingOut, setSigningOut] = useState(false);
   const root = navigation.getParent()?.getParent();
   const name = session
     ? `${session.user.first_name} ${session.user.last_name}`.trim()
@@ -105,7 +107,10 @@ export function ProfileScreen({ navigation }: ProfileStackScreenProps<'Profile'>
             title={profileCopy.signOut}
             subtitle={profileCopy.signOutHint}
             leading={<IconChip icon="log-out-outline" tone="danger" size={38} />}
+            disabled={signingOut}
             onPress={() => {
+              if (signingOut) return;
+              setSigningOut(true);
               void signOut();
             }}
             destructive
