@@ -25,7 +25,7 @@ export const profileCopy = {
     sectionAbout: "حول التطبيق",
     appVersion: "إصدار التطبيق",
     appVersionHint: "رقم النسخة الحالية من التطبيق",
-    appVersionValue: "1.0.2",
+    appVersionValue: "1.0.4",
   },
   support: {
     intro:
