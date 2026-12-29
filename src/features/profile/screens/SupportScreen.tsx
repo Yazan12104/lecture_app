@@ -15,9 +15,9 @@ import { profileCopy } from "../copy";
 
 const supportCopy = profileCopy.support;
 
-const WHATSAPP_NUMBER = "+963980780219";
+const WHATSAPP_NUMBER = "+963986633903";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}`;
-const TELEGRAM_URL = "https://t.me/+dZrbnG4zfFIwMTZk";
+const TELEGRAM_URL = "https://t.me/psychology123455";
 
 export function SupportScreen() {
   const colors = useThemeColors();

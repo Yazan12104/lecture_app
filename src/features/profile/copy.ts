@@ -16,6 +16,12 @@ export const profileCopy = {
   },
   signOut: "تسجيل الخروج",
   signOutHint: "يمكنك العودة في أي وقت",
+  credits: {
+    poweredBy: "Powered by Dev-Hub Team",
+    copyright: "جميع الحقوق محفوظة © Dev-Hub Team",
+    accessibilityLabel:
+      "Powered by Dev-Hub Team. جميع الحقوق محفوظة © Dev-Hub Team",
+  },
   settings: {
     sectionAppearance: "المظهر",
     darkMode: "الوضع الليلي",
