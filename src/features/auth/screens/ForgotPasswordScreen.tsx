@@ -1,16 +1,100 @@
 import { useState } from 'react';
-import { Button, TextField } from '@/shared/components';
-import type { AuthStackScreenProps } from '@/navigation/types';
+import { Linking, StyleSheet, View } from 'react-native';
+
+import { Button, IconChip, Text } from '@/shared/components';
+import {
+  SUPPORT_WHATSAPP_NUMBER,
+  supportWhatsAppUrl,
+} from '@/shared/config/support';
+import {
+  radii,
+  spacing,
+  useThemedStyles,
+  type ThemeColors,
+} from '@/shared/theme';
+
 import { authCopy } from '../copy';
 import { AuthForm } from '../components/AuthForm';
 
-export function ForgotPasswordScreen({ navigation }: AuthStackScreenProps<'ForgotPassword'>) {
-  const [phone, setPhone] = useState(''); const [sent, setSent] = useState(false); const [error, setError] = useState('');
-  if (sent) return <AuthForm title={authCopy.forgot.sentTitle} body={authCopy.forgot.sentBody}><Button label={authCopy.forgot.continue} onPress={() => navigation.navigate('ResetPassword')} fullWidth /></AuthForm>;
+const copy = authCopy.forgot;
+
+export function ForgotPasswordScreen() {
+  const { colors, styles } = useThemedStyles(createStyles);
+  const [error, setError] = useState('');
+
+  const openWhatsApp = () => {
+    setError('');
+    Linking.openURL(supportWhatsAppUrl(copy.whatsappMessage)).catch(() =>
+      setError(copy.openError)
+    );
+  };
+
   return (
-    <AuthForm title={authCopy.forgot.title} body={authCopy.forgot.body}>
-      <TextField label={authCopy.forgot.phone} value={phone} onChangeText={(v) => { setPhone(v); setError(''); }} keyboardType="phone-pad" autoComplete="tel" error={error || undefined} icon="call-outline" />
-      <Button label={authCopy.forgot.submit} onPress={() => phone.trim().length >= 7 ? setSent(true) : setError(authCopy.forgot.invalid)} fullWidth />
+    <AuthForm title={copy.title} body={copy.body}>
+      <View style={styles.channel}>
+        <IconChip icon="logo-whatsapp" tone="success" size={46} />
+        <View style={styles.channelTexts}>
+          <Text variant="subtitle">{copy.whatsappTitle}</Text>
+          <Text variant="caption" color={colors.textMuted}>
+            {copy.whatsappSubtitle}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.numberBox}>
+        <Text
+          variant="bodyStrong"
+          color={colors.primaryStrong}
+          style={styles.number}
+          selectable
+        >
+          {SUPPORT_WHATSAPP_NUMBER}
+        </Text>
+      </View>
+
+      <Button
+        label={copy.whatsappAction}
+        icon="logo-whatsapp"
+        accessibilityHint={copy.whatsappHint}
+        onPress={openWhatsApp}
+        fullWidth
+      />
+
+      {error ? (
+        <Text
+          variant="caption"
+          color={colors.dangerStrong}
+          align="center"
+          accessibilityLiveRegion="polite"
+        >
+          {error}
+        </Text>
+      ) : null}
     </AuthForm>
   );
 }
+
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    channel: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    channelTexts: {
+      flex: 1,
+      gap: spacing.xxs,
+    },
+    numberBox: {
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.primaryBorder,
+      backgroundColor: colors.primarySoft,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      alignItems: 'center',
+    },
+    number: {
+      writingDirection: 'ltr',
+    },
+  });

@@ -3,6 +3,10 @@ import { Linking, StyleSheet, View } from "react-native";
 
 import { Button, Card, IconChip, Screen, Text } from "@/shared/components";
 import {
+  SUPPORT_WHATSAPP_NUMBER,
+  supportWhatsAppUrl,
+} from "@/shared/config/support";
+import {
   gutter,
   radii,
   spacing,
@@ -15,8 +19,7 @@ import { profileCopy } from "../copy";
 
 const supportCopy = profileCopy.support;
 
-const WHATSAPP_NUMBER = "+963986633903";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER.replace(/\D/g, "")}`;
+const WHATSAPP_URL = supportWhatsAppUrl();
 const TELEGRAM_URL = "https://t.me/psychology123455";
 
 export function SupportScreen() {
@@ -52,7 +55,7 @@ export function SupportScreen() {
             color={colors.primaryStrong}
             style={styles.number}
           >
-            {WHATSAPP_NUMBER}
+            {SUPPORT_WHATSAPP_NUMBER}
           </Text>
         </View>
 
